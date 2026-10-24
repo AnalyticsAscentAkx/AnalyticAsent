@@ -16,8 +16,15 @@ const nextConfig = {
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
   // /afterlabel was a static file (public/afterlabel.html) until 2026-10-23 and is now a Next route. The old
   // URL was never linked but may be bookmarked.
+  // /client-analytics and /data-services are pre-rebuild pages Google still crawls and reports as 404;
+  // /clinet-analytics is a typo of the first that picked up a link somewhere.
   async redirects() {
-    return [{ source: '/afterlabel.html', destination: '/afterlabel', permanent: true }]
+    return [
+      { source: '/afterlabel.html', destination: '/afterlabel', permanent: true },
+      { source: '/client-analytics', destination: '/work', permanent: true },
+      { source: '/clinet-analytics', destination: '/work', permanent: true },
+      { source: '/data-services', destination: '/services', permanent: true },
+    ]
   },
 }
 
