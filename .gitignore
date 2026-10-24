@@ -55,3 +55,6 @@ tools/cm-optimiser/data/demo_rfq_answers.csv
 __pycache__/
 *.py[cod]
 .wrangler/
+
+# Local scratch notes, never committed
+notes.diff
