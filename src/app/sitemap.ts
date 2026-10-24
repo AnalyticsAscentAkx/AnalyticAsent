@@ -31,11 +31,11 @@ const PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['cha
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },
 ]
 
+// No lastModified: it was the build time, so every page claimed to change on every deploy and Google
+// learns to ignore a lastmod that is always new. A missing lastmod costs nothing; a wrong one does.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date()
   return PAGES.map(({ path, changeFrequency, priority }) => ({
     url: `${SITE_URL}${path}`,
-    lastModified,
     changeFrequency,
     priority,
   }))
