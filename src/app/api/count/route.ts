@@ -1,3 +1,4 @@
+import { db } from '@/lib/db'
 import { COUNT_CARRIERS, COUNT_EVENTS, COUNT_MAX_BYTES, COUNT_PLANS } from '@/lib/afterlabel/count'
 
 // The cookie-free Afterlabel counter (client: src/lib/afterlabel/count.ts).
@@ -76,6 +77,16 @@ export async function POST(request: Request) {
   const c = b.c ?? ''
   if (!inList(COUNT_EVENTS, e) || !inList(COUNT_PLANS, p) || !inList(COUNT_CARRIERS, c)) return status(400)
 
+  const d = db()
+  if (d) {
+    try {
+      await d.prepare('INSERT INTO counts (day, event, plan, carrier) VALUES (?, ?, ?, ?)').bind(new Date().toISOString().slice(0, 10), e, p, c).run()
+      return status(204)
+    } catch (err) {
+      console.error('count store failed:', err)
+      return status(502)
+    }
+  }
   const env = process.env
   if (!env.CONTACT_WEBHOOK_URL) return status(503)
   try {

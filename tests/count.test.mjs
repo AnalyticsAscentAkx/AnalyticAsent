@@ -110,4 +110,14 @@ try {
 }
 ok('count never throws', !threw)
 
+section('D1 database')
+const rows = []
+globalThis.__AA_DB = { prepare: (q) => ({ bind: (...v) => ({ run: async () => rows.push({ q, v }) }) }) }
+const viaDb = await call({ e: 'afterlabel_real_run' }, {})
+eq('stored in D1 is 204 without any webhook', viaDb.status, 204)
+eq('one count row: day, event, plan, carrier only', [rows.length, rows[0].v.length, rows[0].v[1]], [1, 4, 'afterlabel_real_run'])
+ok('the day is a UTC date', /^\d{4}-\d{2}-\d{2}$/.test(rows[0].v[0]), rows[0].v[0])
+ok('nothing from the request headers is stored', !JSON.stringify(rows).includes('203.0.113.7') && !JSON.stringify(rows).includes('TestBrowser'))
+delete globalThis.__AA_DB
+
 report()

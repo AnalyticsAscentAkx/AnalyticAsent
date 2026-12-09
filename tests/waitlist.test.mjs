@@ -82,4 +82,34 @@ eq('enquiry subject is the old heading', r.sent[0].body.subject, 'Enquiry from a
 r = await call({ email: 'a@example.test', message: 'too short' }, { CONTACT_WEBHOOK_URL: 'https://hook.test/x' })
 eq('enquiry without a name is still 400', r.status, 400)
 
+section('D1 database')
+const fakeDb = (fail = false) => {
+  const rows = []
+  return {
+    rows,
+    prepare: (q) => ({ bind: (...v) => ({ run: async () => { if (fail) throw new Error('d1 down'); rows.push({ q, v }) } }) }),
+  }
+}
+let d = fakeDb()
+globalThis.__AA_DB = d
+r = await call(GOOD)
+eq('stored in D1 with no other route is 200', r.status, 200)
+ok('one waitlist insert', d.rows.length === 1 && d.rows[0].q.startsWith('INSERT INTO waitlist'), d.rows[0]?.q)
+eq('insert carries email, plan and stats JSON', [d.rows[0].v[1], d.rows[0].v[5], JSON.parse(d.rows[0].v[7]).orders], ['shopper@example.test', 'growth', 420])
+d = fakeDb()
+globalThis.__AA_DB = d
+r = await call(GOOD, { CONTACT_WEBHOOK_URL: 'https://hook.test/x' }, () => new Response('{}', { status: 500 }))
+eq('stored, and a failing notification does not fail the signup', [r.status, d.rows.length], [200, 1])
+globalThis.__AA_DB = fakeDb(true)
+r = await call(GOOD)
+eq('a failing D1 with no other route is 502', r.status, 502)
+globalThis.__AA_DB = fakeDb(true)
+r = await call(GOOD, { CONTACT_WEBHOOK_URL: 'https://hook.test/x' })
+eq('a failing D1 still delivers through the webhook', r.status, 200)
+d = fakeDb()
+globalThis.__AA_DB = d
+r = await call({ name: 'Pat', email: 'pat@example.test', message: 'A question about a register.' })
+ok('an enquiry is stored in its own table', r.status === 200 && d.rows[0]?.q.startsWith('INSERT INTO enquiries'), d.rows[0]?.q)
+delete globalThis.__AA_DB
+
 report()

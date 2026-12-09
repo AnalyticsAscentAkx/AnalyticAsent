@@ -1,0 +1,21 @@
+# Cloudflare Pages settings for analyticascent.com. With this file present it is the source of truth for
+# bindings; secrets (CONTACT_WEBHOOK_TOKEN and any others) stay in the dashboard. Downloaded from the live
+# project on 2026-12-09 (no vars or bindings existed then) and the D1 binding added.
+name = "analyticasent"
+pages_build_output_dir = ".vercel/output/static"
+compatibility_date = "2026-03-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "afterlabel"
+database_id = "37cd2c2f-60bf-45c6-ace3-16bc66228daf"
+migrations_dir = "migrations"
+
+[env.production]
+compatibility_flags = [ "nodejs_compat" ]
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "afterlabel"
+database_id = "37cd2c2f-60bf-45c6-ace3-16bc66228daf"
+migrations_dir = "migrations"

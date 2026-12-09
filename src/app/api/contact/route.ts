@@ -1,3 +1,4 @@
+import { db } from '@/lib/db'
 import { CONTACT_EMAIL } from '@/lib/site'
 import { WAITLIST_KIND, validateWaitlist, waitlistText } from '@/lib/waitlist'
 
@@ -8,14 +9,16 @@ import { WAITLIST_KIND, validateWaitlist, waitlistText } from '@/lib/waitlist'
 // can read. It also means the browser posts same-origin and there is no CORS
 // negotiation to go wrong.
 //
-// Two delivery routes, whichever is configured:
-//   CONTACT_WEBHOOK_URL — a Google Apps Script web app that mails the enquiry
+// Every submission is first written to the D1 database bound as DB (src/lib/db.ts).
+// Then, if configured, one notification route runs:
+//   CONTACT_WEBHOOK_URL - a Google Apps Script web app that mails the enquiry
 //                         and appends a row to a Sheet. No key, no spend.
-//   RESEND_API_KEY      — a transactional email provider, as a second option.
+//   RESEND_API_KEY      - a transactional email provider, as a second option.
+// Once the row is stored, a failed notification does not fail the submission.
 //
-// With neither set the route says so with a 503 and a machine-readable code,
-// which is the client's cue to fall back to opening a mail client. A form that
-// silently accepts a message it cannot deliver is worse than no form.
+// With no database and no route the route says so with a 503 and a machine-readable
+// code, and the form tells the visitor it was not saved. A form that silently
+// accepts a message it cannot deliver is worse than no form.
 
 export const runtime = 'edge'
 
@@ -41,6 +44,21 @@ async function waitlist(body: Record<string, unknown>) {
   const env = process.env
   const subject = `Afterlabel waitlist: ${e.plan}`
   const text = waitlistText(e)
+  const receivedAt = new Date().toISOString()
+
+  const d = db()
+  let stored = false
+  if (d) {
+    try {
+      await d
+        .prepare('INSERT INTO waitlist (received_at, email, store, parcels, carrier, plan, offer, stats, page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(receivedAt, e.email, e.store, e.parcels, e.carrier, e.plan, e.offer, e.stats ? JSON.stringify(e.stats) : null, e.page)
+        .run()
+      stored = true
+    } catch (err) {
+      console.error('waitlist store failed:', err)
+    }
+  }
 
   try {
     if (env.CONTACT_WEBHOOK_URL) {
@@ -77,8 +95,11 @@ async function waitlist(body: Record<string, unknown>) {
     }
   } catch (err) {
     console.error('waitlist delivery failed:', err)
+    if (stored) return Response.json({ ok: true })
     return bad('The signup could not be delivered just now.', 502, 'delivery-failed')
   }
+  if (stored) return Response.json({ ok: true })
+  if (d) return bad('The signup could not be delivered just now.', 502, 'delivery-failed')
   return bad('No delivery route is configured.', 503, 'not-configured')
 }
 
@@ -130,6 +151,20 @@ export async function POST(request: Request) {
   const webhook = env.CONTACT_WEBHOOK_URL
   const resendKey = env.RESEND_API_KEY
 
+  const d = db()
+  let stored = false
+  if (d) {
+    try {
+      await d
+        .prepare('INSERT INTO enquiries (received_at, name, email, company, topic, message) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(new Date().toISOString(), name, email, company, subject, message)
+        .run()
+      stored = true
+    } catch (err) {
+      console.error('enquiry store failed:', err)
+    }
+  }
+
   try {
     if (webhook) {
       const r = await fetch(webhook, {
@@ -174,6 +209,7 @@ export async function POST(request: Request) {
     }
   } catch (e) {
     console.error('contact delivery failed:', e)
+    if (stored) return Response.json({ ok: true })
     return bad(
       'The message could not be delivered just now.',
       502,
@@ -181,5 +217,7 @@ export async function POST(request: Request) {
     )
   }
 
+  if (stored) return Response.json({ ok: true })
+  if (d) return bad('The message could not be delivered just now.', 502, 'delivery-failed')
   return bad('No delivery route is configured.', 503, 'not-configured')
 }
