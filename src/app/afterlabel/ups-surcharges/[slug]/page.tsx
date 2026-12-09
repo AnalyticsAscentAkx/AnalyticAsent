@@ -23,7 +23,11 @@ import {
 } from '@/lib/afterlabel/surcharges'
 import { pageMetadata } from '@/lib/site'
 
+import { PackageCalculator } from '../PackageCalculator'
 import { Cite, Facts, Section } from '../parts'
+
+/** The pages whose charge depends on a box's size and weight, which get the calculator. */
+const CALCULATOR_PAGES = new Set(['dimensional-weight', 'large-package-surcharge', 'additional-handling', 'over-maximum-limits'])
 
 // One page per UPS invoice line item a merchant searches for. Every UPS statement is a Fact with its
 // source and date, rendered with the citation beside it; the page adds no claim of its own beyond what
@@ -99,6 +103,7 @@ export default async function SurchargePage({ params }: { params: Promise<{ slug
 
       <Section title="When UPS applies it">
         <Facts items={s.applies} />
+        {CALCULATOR_PAGES.has(s.slug) ? <PackageCalculator /> : null}
         {s.figures?.map((t) => (
           <div key={t.caption} className="mt-10 max-w-3xl overflow-x-auto">
             <table className="w-full text-left text-sm">

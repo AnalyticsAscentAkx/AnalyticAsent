@@ -116,3 +116,14 @@ for (const [entry, out] of [
   })
   writeFileSync(`tests/.build/${out}`, r.outputFiles[0].text)
 }
+
+// The UPS package rules behind the surcharge pages' calculator.
+const rules = await build({
+  entryPoints: ['src/app/afterlabel/ups-surcharges/package-rules.ts'],
+  bundle: true,
+  format: 'esm',
+  write: false,
+  platform: 'neutral',
+  logLevel: 'error',
+})
+writeFileSync('tests/.build/package-rules.mjs', rules.outputFiles[0].text)

@@ -271,4 +271,18 @@ for (const [name, re] of [['em dash', /—/], ['model or vendor name', /claude|a
   eq(`surcharge pages have no ${name}`, SC_FILES.filter((f) => re.test(read(f))), [])
 ok('the Afterlabel page links the index', read('src/app/afterlabel/page.tsx').includes('href={SURCHARGE_INDEX_PATH}'))
 
+section('UPS package calculator')
+const PR = await import('./.build/package-rules.mjs')
+const hits = (p, k) => PR.RULES[k].filter((r) => r.hit(p)).map((r) => r.text)
+let pk = PR.measure([20, 16, 12.3], 18.2, PR.DIVISOR.daily)
+eq('each side rounds up, 20x16x13 / 139 rounds up to 30 lb', [pk.cubic, pk.dim, pk.billable], [4160, 30, 30])
+eq('retail divisor is 166', PR.measure([20, 16, 13], 1, PR.DIVISOR.retail).dim, 26)
+pk = PR.measure([10, 20, 50], 30, 139)
+eq('the longest side is the length whatever the input order; length plus girth', [pk.length, pk.girth], [50, 110])
+eq('Additional Handling by length and by length plus girth', hits(pk, 'handling'), ['longest side over 48 in', 'length plus girth over 105 in'])
+eq('no Large Package at 110 in of length plus girth', hits(pk, 'large'), [])
+pk = PR.measure([60, 30, 30], 40, 139)
+eq('over maximum at 180 in of length plus girth', hits(pk, 'over'), ['length plus girth over 165 in'])
+eq('weight over 50 lb alone is Additional Handling', hits(PR.measure([10, 10, 10], 50.2, 139), 'handling'), ['actual weight over 50 lb'])
+
 report()
