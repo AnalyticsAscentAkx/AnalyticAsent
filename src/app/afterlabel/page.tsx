@@ -21,10 +21,10 @@ import { Tool } from './Tool'
 import { JoinLink, PlanButton, PricingViewTracker, WaitlistDialog, WaitlistProvider } from './Waitlist'
 
 export const metadata = pageMetadata({
-  title: 'UPS invoice checker: what UPS really charged per order',
+  title: 'UPS invoice checker: true cost per order',
   ogTitle: 'Afterlabel: see what UPS really charged you, order by order',
   description:
-    'Upload a UPS invoice CSV and a Shopify orders export and see what UPS really charged per order, including the surcharges and corrections added after the label. Free, runs in your browser, nothing uploaded.',
+    'See what UPS really charged per Shopify order, including surcharges and corrections added after the label. Free UPS invoice checker, runs in your browser.',
   path: '/afterlabel',
   image: '/afterlabel/opengraph-image',
   keywords: [

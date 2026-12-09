@@ -48,7 +48,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({
     title: `Is ${name} European? Who owns ${name}`,
     ogTitle: `Is ${name} European?`,
-    description: clip(answer(r)),
+    // A bare verdict is 50-60 characters; give short ones what else the page holds.
+    description: clip(answer(r).length < 110 ? `${answer(r)} Owner, LEI and the primary source we checked, with the date.` : answer(r)),
     path: `/really-european/${r.slug}`,
     keywords: [`is ${name.toLowerCase()} european`, `who owns ${name.toLowerCase()}`, `${name.toLowerCase()} owner`],
   })
@@ -67,7 +68,14 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const name = shortName(r)
   const lei = leiCode(r)
   const region = ownerRegion(r)
-  const others = FEATURED.filter((x) => x.slug !== r.slug && x.category === r.category).slice(0, 6)
+  // The next six in the category, wrapping round, then the next pages overall when the category is
+  // small, so every page is linked from its neighbours rather than the first six collecting the links.
+  const after = (list: Row[]) => {
+    const at = list.findIndex((x) => x.slug === r.slug)
+    return [...list.slice(at + 1), ...list.slice(0, at)]
+  }
+  const peers = after(FEATURED.filter((x) => x.category === r.category))
+  const others = [...peers, ...after(FEATURED).filter((x) => !peers.includes(x))].slice(0, 6)
 
   const faq = [
     { q: `Is ${name} European?`, a: answer(r) },

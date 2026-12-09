@@ -41,7 +41,7 @@ const D = doraStats()
 export const metadata = pageMetadata({
   title: 'Really European? Who owns the buy-European tech',
   ogTitle: `Really European? The LEI register names a parent for ${S.parentNamed} of ${S.total} buy-European products`,
-  description: `We traced ${S.total} products from Europe’s five buy-European directories to company registers and filings. ${S.nonEu} are controlled from outside the EU; the LEI register can name the owner of ${S.hiddenGleifNamesParent} of the ${S.hidden} we flagged. Verdicts, owners and sources, free to download (CC0).`,
+  description: `Who really owns ${S.total} buy-European tech products, traced to company registers: ${S.nonEu} are controlled from outside the EU. Owners and sources, free (CC0).`,
   path: PATH,
   keywords: [
     'is it european',

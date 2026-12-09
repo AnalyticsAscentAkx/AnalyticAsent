@@ -13,11 +13,11 @@ import { SITE_URL } from '@/lib/site'
 export const metadata: Metadata = {
   title: 'Free browser tools for operations data',
   description:
-    'Eight free tools, no upload: a DORA register checker and ICT provider directory, a Really European? ownership checker, a UPS invoice checker, unit economics calculator, should-cost part matcher, data cleaning tool and company ownership dataset.',
+    'Eight free tools that run in your browser, nothing uploaded: DORA register checks, a UPS invoice checker, company ownership lookups, unit economics and more.',
   alternates: { canonical: '/tools' },
   openGraph: {
     title: 'Eight working tools, free and in your browser',
-    description: 'Eight free tools, no upload: a DORA register checker and ICT provider directory, a Really European? ownership checker, a UPS invoice checker, unit economics calculator, should-cost part matcher, data cleaning tool and company ownership dataset.',
+    description: 'Eight free tools that run in your browser, nothing uploaded: DORA register checks, a UPS invoice checker, company ownership lookups, unit economics and more.',
     url: '/tools',
     images: ['/opengraph-image'],
   },
