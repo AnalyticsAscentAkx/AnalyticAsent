@@ -37,6 +37,9 @@ One page per charge on a UPS invoice: when UPS applies it, how to check it on th
 - [Dimensional Weight](https://analyticascent.com/afterlabel/ups-surcharges/dimensional-weight): Length x width x height divided by 139 for Daily Rates or 166 for Retail Rates, rounded up to the next pound.
 - [All UPS surcharges](https://analyticascent.com/afterlabel/ups-surcharges): the hub page for the charges above.
 - [How to dispute a UPS charge](https://analyticascent.com/afterlabel/dispute-ups-charges): the Billing Center steps, what the request must include and the 180-day limit in section 53.1 of the UPS Tariff, with sources.
+- [UPS late delivery refund: which services qualify and how to ask](https://analyticascent.com/afterlabel/ups-late-delivery-refund): UPS refunds late deliveries only on the services it still guarantees, and only when the payer asks within 15 days of the scheduled delivery date. UPS Ground is not on the list.
+- [The UPS Billing Center invoice CSV: 270 columns and no headers](https://analyticascent.com/afterlabel/ups-billing-center-csv): UPS Billing Center offers the invoice as a 270-column CSV with no header row, made for importing into accounting systems. Here is what that file is, what changed in September 2026, and the simpler file UPS suggests instead.
+- [The true shipping cost of a Shopify order when you ship with UPS](https://analyticascent.com/afterlabel/shopify-shipping-cost-per-order): Shopify shows what each customer paid for shipping. What the label really cost, and what the carrier added afterwards, depends on where the label was bought.
 
 ## Dataset
 

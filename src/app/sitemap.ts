@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { SURCHARGES, SURCHARGE_INDEX_PATH, surchargePath } from '@/lib/afterlabel/surcharges'
+import { UPS_GUIDES, upsGuidePath } from '@/lib/afterlabel/ups-guides'
 import { GUIDES, guidePath } from '@/lib/guides'
 import { FEATURED } from '@/lib/really-european'
 import { SITE_URL } from '@/lib/site'
@@ -18,6 +19,7 @@ const PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['cha
   { path: '/tools', changeFrequency: 'monthly', priority: 0.9 },
   { path: '/afterlabel', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/afterlabel/dispute-ups-charges', changeFrequency: 'monthly', priority: 0.8 },
+  ...UPS_GUIDES.map((g) => ({ path: upsGuidePath(g.slug), changeFrequency: 'monthly' as const, priority: 0.8 })),
   { path: SURCHARGE_INDEX_PATH, changeFrequency: 'monthly', priority: 0.8 },
   ...SURCHARGES.map((x) => ({ path: surchargePath(x.slug), changeFrequency: 'monthly' as const, priority: 0.7 })),
   { path: '/unit-economics', changeFrequency: 'monthly', priority: 0.9 },

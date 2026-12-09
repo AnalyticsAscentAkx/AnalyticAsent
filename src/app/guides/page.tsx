@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/Faq'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
 import { SURCHARGES } from '@/lib/afterlabel/surcharges'
+import { UPS_GUIDES, upsGuidePath } from '@/lib/afterlabel/ups-guides'
 import { GUIDES, guidePath } from '@/lib/guides'
 import { SITE_URL, pageMetadata } from '@/lib/site'
 
@@ -87,6 +88,14 @@ export default function Guides() {
             <Link href="/afterlabel/dispute-ups-charges" className="text-[var(--blue-light)] hover:underline">
               How to dispute a UPS charge
             </Link>
+            {UPS_GUIDES.map((g) => (
+              <span key={g.slug}>
+                {' · '}
+                <Link href={upsGuidePath(g.slug)} className="text-[var(--blue-light)] hover:underline">
+                  {g.h1}
+                </Link>
+              </span>
+            ))}
           </p>
           <ul role="list" className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {SURCHARGES.map((s) => (

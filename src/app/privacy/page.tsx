@@ -83,8 +83,9 @@ export default function Privacy() {
               Your browser sends each one to our own endpoint at /api/count with three values only: the event name,
               the plan chosen (if the event has one) and the carrier picked on the waitlist form (if you picked one).
               The endpoint accepts only names and values from fixed lists, and passes on nothing about you: no IP
-              address, browser details, cookie, identifier, page address or referrer. Each count becomes one row in a
-              private Google Sheet holding the date (UTC), the event, the plan and the carrier. We keep these rows
+              address, browser details, cookie, identifier, page address or referrer. Each count becomes one row in
+              our Cloudflare D1 database (primary copy in Western Europe) holding the date (UTC), the event, the plan
+              and the carrier. We keep these rows
               indefinitely; they contain no personal data.
             </p>
           </Section>
@@ -152,8 +153,10 @@ export default function Privacy() {
 
           <Section title="Contact form and Afterlabel waitlist">
             <p>
-              Both forms post to our /api/contact endpoint, which forwards them to a Google Apps Script web app under
-              our Google account. The script emails us and appends a row to a private Google Sheet.
+              Both forms post to our /api/contact endpoint, which stores each submission as one row in our Cloudflare
+              D1 database (primary copy in Western Europe). If we switch on a notification, the endpoint also sends it
+              to a Google Apps Script web app under our Google account, which emails us and appends a row to a private
+              Google Sheet.
             </p>
             <p>
               Enquiries: name, email, company (optional), topic, message and the page you sent it from. Purpose:
