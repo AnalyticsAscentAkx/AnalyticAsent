@@ -3,6 +3,7 @@ import nextMDX from '@next/mdx'
 import { Parser } from 'acorn'
 import jsx from 'acorn-jsx'
 import escapeStringRegexp from 'escape-string-regexp'
+import { readFileSync } from 'fs'
 import * as path from 'path'
 import { recmaImportImages } from 'recma-import-images'
 import remarkGfm from 'remark-gfm'
@@ -14,6 +15,12 @@ import { unifiedConditional } from 'unified-conditional'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
+  // The afterlabel engine commit, read from the synced files' header, so an opt-in contribution can say which
+  // parser read it. Empty when the header is missing.
+  env: {
+    AFTERLABEL_ENGINE_SHA:
+      /at ([0-9a-f]{40}) /.exec(readFileSync('src/lib/afterlabel/engine/index.ts', 'utf8').split('\n')[0])?.[1] ?? '',
+  },
   // /afterlabel was a static file (public/afterlabel.html) until 2026-10-23 and is now a Next route. The old
   // URL was never linked but may be bookmarked.
   // /client-analytics and /data-services are pre-rebuild pages Google still crawls and reports as 404;

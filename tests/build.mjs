@@ -46,6 +46,17 @@ const countRoute = await build({
 })
 writeFileSync('tests/.build/count-route.mjs', countRoute.outputFiles[0].text)
 
+// The opt-in contributions route, the same way.
+const contributeRoute = await build({
+  entryPoints: ['src/app/api/contribute/route.ts'],
+  bundle: true,
+  format: 'esm',
+  write: false,
+  platform: 'neutral',
+  alias: { '@': './src' },
+})
+writeFileSync('tests/.build/contribute-route.mjs', contributeRoute.outputFiles[0].text)
+
 // The sitemap, the same way, so the tests read the URLs it actually emits.
 const sitemap = await build({
   entryPoints: ['src/app/sitemap.ts'],
@@ -67,6 +78,7 @@ const al = await build({
       export * from '../src/lib/afterlabel/pricing.ts'
       export * from '../src/lib/afterlabel/view.ts'
       export * from '../src/lib/afterlabel/count.ts'
+      export * from '../src/lib/afterlabel/contribute.ts'
       export * as surcharges from '../src/lib/afterlabel/surcharges.ts'
     `,
     resolveDir: 'tests',

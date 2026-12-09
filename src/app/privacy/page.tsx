@@ -7,7 +7,7 @@ import { RootLayout } from '@/components/RootLayout'
 import { CONTACT_EMAIL, pageMetadata } from '@/lib/site'
 
 // What the site collects, written against the code: the consent defaults in components/Analytics.tsx, the two
-// GLEIF lookups, /api/contact, /api/count and the Apps Script in scripts/contact-endpoint.gs. When any of those
+// GLEIF lookups, /api/contact, /api/count, /api/contribute (lib/afterlabel/contribute.ts) and the Apps Script in scripts/contact-endpoint.gs. When any of those
 // change, this page changes with them and the date moves.
 export const metadata = pageMetadata({
   title: 'Privacy notice',
@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = '23 October 2026'
+const UPDATED = '9 December 2026'
 
 const a = 'text-[var(--blue-light)] hover:underline'
 
@@ -109,6 +109,40 @@ export default function Privacy() {
             <p>GLEIF publishes this data under CC0; its own privacy terms apply to those requests.</p>
           </Section>
 
+          <Section title="Afterlabel contributions (opt-in)">
+            <p>
+              Under an Afterlabel report run on your own file there is an unticked box: &ldquo;Help improve Afterlabel&rdquo;.
+              Nothing is sent unless you tick it and press Send. The sample report never shows it.
+            </p>
+            <p>
+              What is sent: the charge lines of that report, each with these fields only: carrier, invoice date,
+              charge category, charge code, charge classification, charge description, net amount, entered weight,
+              billed weight, zone, service, an air freight flag and the group Afterlabel put the charge in. The
+              invoice number, tracking numbers, lead shipment numbers and order references are replaced in your
+              browser by one-way codes: the first 16 characters of a SHA-256 hash of the value and a random key made
+              for that one sending. The key never leaves your browser and is discarded, so a code cannot be turned
+              back into the number, and the same number gets a different code in any other sending. With the lines
+              go the kind of file (CSV or PDF layout, or a PDF read with on-device text recognition), the version of
+              the reader and the version of the consent wording.
+            </p>
+            <p>
+              What is never sent: the file itself, recipient names and addresses, readable tracking numbers or order
+              references, and anything from the Shopify or ShipStation exports. We store no IP address, browser
+              details or other identifier with a contribution.
+            </p>
+            <p>
+              Where it goes: our endpoint at /api/contribute checks every field against a fixed list and stores the
+              lines in our Cloudflare D1 database, whose primary copy is in Western Europe. Purpose: to improve the
+              invoice readers and the savings estimates. Lawful basis: your consent when you press Send. Kept until
+              we no longer need it for that purpose, or until you ask us to delete it.
+            </p>
+            <p>
+              Deletion: because nothing in a contribution links it to you, we find it by when it arrived. Email {mail}{' '}
+              with the date and approximate time (and time zone) you pressed Send, and we delete the contributions
+              received around then.
+            </p>
+          </Section>
+
           <Section title="Contact form and Afterlabel waitlist">
             <p>
               Both forms post to our /api/contact endpoint, which forwards them to a Google Apps Script web app under
@@ -134,8 +168,8 @@ export default function Privacy() {
 
           <Section title="Who receives data">
             <p>
-              Cloudflare (hosting, edge, logs) and Google (Workspace, Apps Script, Sheets, Analytics). Both are US
-              companies. Google and Cloudflare offer the EU-US Data Privacy Framework and standard contractual
+              Cloudflare (hosting, edge, logs, and the database holding opt-in contributions) and Google (Workspace,
+              Apps Script, Sheets, Analytics). Both are US companies. Google and Cloudflare offer the EU-US Data Privacy Framework and standard contractual
               clauses for transfers outside the EEA.
             </p>
             <p>We do not sell data, run advertising cookies, or profile visitors.</p>

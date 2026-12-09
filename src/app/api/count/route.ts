@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { readCapped, sameSite } from '@/lib/request'
 import { COUNT_CARRIERS, COUNT_EVENTS, COUNT_MAX_BYTES, COUNT_PLANS } from '@/lib/afterlabel/count'
 
 // The cookie-free Afterlabel counter (client: src/lib/afterlabel/count.ts).
@@ -17,48 +18,10 @@ const KIND = 'afterlabel_count'
 
 const status = (s: number) => new Response(null, { status: s })
 
-/** Reads at most limit + 1 bytes, so an oversize body is refused without being read in full. */
-async function readCapped(request: Request, limit: number): Promise<string | null> {
-  const declared = Number(request.headers.get('content-length') ?? '')
-  if (Number.isFinite(declared) && declared > limit) return null
-  if (!request.body) return ''
-  const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > limit) {
-      await reader.cancel().catch(() => {})
-      return null
-    }
-    chunks.push(value)
-  }
-  const all = new Uint8Array(size)
-  let at = 0
-  for (const c of chunks) all.set(c, at), (at += c.byteLength)
-  return new TextDecoder().decode(all)
-}
-
 const inList = (list: readonly string[], v: unknown): v is string => typeof v === 'string' && list.includes(v)
 
-/** Counts are the go/no-go input, so only this site's own pages may send them. Browsers set both headers. */
-function sameSite(request: Request): boolean {
-  const site = request.headers.get('sec-fetch-site')
-  if (site && site !== 'same-origin' && site !== 'none') return false
-  const origin = request.headers.get('origin')
-  if (origin) {
-    try {
-      if (new URL(origin).host !== new URL(request.url).host) return false
-    } catch {
-      return false
-    }
-  }
-  return true
-}
-
 export async function POST(request: Request) {
+  // Counts are the go/no-go input, so only this site's own pages may send them.
   if (!sameSite(request)) return status(403)
   const raw = await readCapped(request, COUNT_MAX_BYTES)
   if (raw === null) return status(413)

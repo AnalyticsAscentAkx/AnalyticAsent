@@ -21,10 +21,12 @@ import {
   type UpsParseResult,
 } from '@/lib/afterlabel/engine'
 import { count } from '@/lib/afterlabel/count'
+import type { ContributeSource } from '@/lib/afterlabel/contribute'
 import { isPdf, pdfTextItems } from '@/lib/afterlabel/pdf-read'
 import { bucket10, lineBucket, statsOf } from '@/lib/afterlabel/view'
 import { track } from '@/lib/track'
 
+import { Contribute } from './Contribute'
 import { Report } from './Report'
 import { pill, useWaitlist } from './Waitlist'
 
@@ -330,10 +332,16 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
             </p>
           ) : null}
           <Report report={S.report} lines={S.pdf?.lines ?? S.parsed?.lines ?? NO_LINES} headingRef={heading} freight={S.pdf?.kind === 'ups-scs-freight'} />
+          {S.sample ? null : <Contribute key={S.runs} lines={S.pdf?.lines ?? S.parsed?.lines ?? NO_LINES} source={sourceOf(S)} />}
         </div>
       ) : null}
     </div>
   )
+}
+
+/** Where the report's lines came from, as an opt-in contribution names it. */
+function sourceOf(S: State): ContributeSource {
+  return S.pdf ? `pdf-${S.pdf.kind === 'unknown' ? 'ups-small-package' : S.pdf.kind}` : `csv-${S.parsed!.variant.id}`
 }
 
 /** Reads each PDF in this tab and joins their charge lines; warnings are prefixed with the file they came from. */
