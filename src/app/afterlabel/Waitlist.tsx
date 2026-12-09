@@ -12,6 +12,7 @@ import {
   EMAIL_RE,
   PLAN_IDS,
   buildPayload,
+  mailtoHref,
   submitWaitlist,
   type Stats,
   type WaitlistPlan,
@@ -49,17 +50,19 @@ interface Form {
 
 const EMPTY: Form = { email: '', store: '', parcels: '', carrier: '', plan: 'undecided', website: '' }
 
-type Done = null | 'sent' | 'mailto'
+type Done = null | 'sent'
 
 interface DialogState {
   form: Form
   error: string
+  /** After a failed submit: a prefilled email the visitor may choose to send instead. */
+  failed: string
   invalid: boolean
   sending: boolean
   done: Done
 }
 
-const INITIAL: DialogState = { form: EMPTY, error: '', invalid: false, sending: false, done: null }
+const INITIAL: DialogState = { form: EMPTY, error: '', failed: '', invalid: false, sending: false, done: null }
 
 const DialogStateContext = createContext<{
   ref: React.RefObject<HTMLDialogElement | null>
@@ -155,7 +158,7 @@ export function WaitlistDialogMarkup({
   onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void
   onClose?: () => void
 }) {
-  const { form, error, invalid, sending, done } = state
+  const { form, error, failed, invalid, sending, done } = state
   const set = (field: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange?.(field, e.target.value)
   return (
@@ -170,12 +173,11 @@ export function WaitlistDialogMarkup({
         {done ? (
           <div role="status" tabIndex={-1} id="wl-done" className="outline-none">
             <h2 id="wl-done-h" className="font-display text-2xl font-medium text-white">
-              {done === 'sent' ? 'You are on the list' : 'One more step'}
+              You are on the list
             </h2>
             <p id="wl-done-msg" className="mt-3 text-[var(--text-dim)]">
-              {done === 'sent'
-                ? 'We will email you when Afterlabel for Shopify opens, with the founding offer: your first 3 months at half price. Nothing has been charged.'
-                : `Your email app should have opened with the message ready. Send it to finish joining the list. If nothing opened, write to ${contact} with your store and plan.`}
+              We will email you when Afterlabel for Shopify opens, with the founding offer: your first 3
+              months at half price. Nothing has been charged.
             </p>
             <div className="mt-6">
               <button type="button" className={pill} onClick={onClose}>
@@ -291,6 +293,16 @@ export function WaitlistDialogMarkup({
               {error ? (
                 <p id="wl-err" role="alert" className="mt-4 text-sm text-white">
                   {error}
+                  {failed ? (
+                    <>
+                      {' '}
+                      Or{' '}
+                      <a href={failed} className="text-[var(--blue-light)] underline underline-offset-4 hover:text-white">
+                        email it to us instead
+                      </a>
+                      .
+                    </>
+                  ) : null}
                 </p>
               ) : null}
               <p className="mt-4 text-sm text-[var(--text-faint)]">
@@ -345,19 +357,13 @@ export function WaitlistDialog() {
     }
     const payload = buildPayload(state.form, stats)
     const { plan, parcels, carrier } = payload
-    setState((s) => ({ ...s, invalid: false, error: '', sending: true }))
-    const result = await submitWaitlist(payload, {
-      fetch: window.fetch.bind(window),
-      navigate: (href) => {
-        window.location.href = href
-      },
-      contact,
-    })
+    setState((s) => ({ ...s, invalid: false, error: '', failed: '', sending: true }))
+    const result = await submitWaitlist(payload, { fetch: window.fetch.bind(window) })
+    track('afterlabel_waitlist_submit', { plan, parcels: parcels || 'not_given', carrier: carrier || 'not_given', result })
     if (result === 'failed') {
-      setState((s) => ({ ...s, sending: false, error: 'That did not go through. Check your connection and try again.' }))
+      setState((s) => ({ ...s, sending: false, failed: mailtoHref(contact, payload), error: 'Your place was not saved: the list could not be reached. Try again in a moment.' }))
       return
     }
-    track('afterlabel_waitlist_submit', { plan, parcels: parcels || 'not_given', carrier: carrier || 'not_given', result })
     count('afterlabel_waitlist_submit', plan, carrier)
     setState((s) => ({ ...s, sending: false, done: result }))
   }

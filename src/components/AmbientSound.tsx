@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 // A very quiet ambient sound under the site, made in the browser with no audio file. Its parts, all
@@ -10,10 +11,13 @@ import { useEffect, useRef, useState } from 'react'
 //   and a deep singing bowl about once a minute.
 //
 // Browsers only allow sound after the visitor clicks or presses a key, so it starts on the first one
-// and fades in slowly. The button bottom left turns it off and the choice is remembered. It goes quiet
+// and fades in slowly. On the tool pages under QUIET_PREFIX it stays off unless the visitor turned it on:
+// someone there came to check an invoice. The button bottom left turns it off and the choice is remembered. It goes quiet
 // while the tab is hidden.
 
 export const SOUND_KEY = 'aa-sound'
+/** Pages where the sound does not start by itself. */
+const QUIET_PREFIX = '/afterlabel'
 
 /** Loudness of the whole thing at full swell; 1 would be full scale. */
 const LEVEL = 0.04
@@ -241,6 +245,7 @@ function start(): Engine {
 export function AmbientSound() {
   const [on, setOn] = useState(false)
   const engine = useRef<Engine | null>(null)
+  const quiet = (usePathname() ?? '').startsWith(QUIET_PREFIX)
 
   const play = () => {
     if (engine.current || typeof AudioContext === 'undefined') return
@@ -255,7 +260,7 @@ export function AmbientSound() {
 
   // Starts on the first click or key press, unless the visitor turned it off before.
   useEffect(() => {
-    if (stored() === 'off') return
+    if (stored() === 'off' || (quiet && stored() !== 'on')) return
     const first = () => {
       if (stored() !== 'off') play()
       window.removeEventListener('pointerdown', first)
@@ -267,7 +272,7 @@ export function AmbientSound() {
       window.removeEventListener('pointerdown', first)
       window.removeEventListener('keydown', first)
     }
-  }, [])
+  }, [quiet])
 
   // Quiet while the tab is hidden.
   useEffect(() => {

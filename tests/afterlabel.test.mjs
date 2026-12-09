@@ -97,18 +97,18 @@ eq('carrier ids', AL.CARRIER_IDS, ['ups', 'fedex', 'dhl', 'usps', 'other'])
 eq('store is cut to 200', AL.buildPayload({ ...fields, store: 'x'.repeat(250) }, null).store.length, 200)
 eq('null stats pass through', AL.buildPayload(fields, null).stats, null)
 
-const io = (res) => {
-  const calls = { fetched: [], navigated: [] }
+const io = (...answers) => {
+  const calls = { fetched: [] }
   return {
     calls,
     io: {
       fetch: async (url, init) => {
         calls.fetched.push({ url, init })
+        const res = answers[Math.min(calls.fetched.length - 1, answers.length - 1)]
         if (res === 'throw') throw new Error('offline')
         return res
       },
-      navigate: (href) => calls.navigated.push(href),
-      contact: 'hello@example.test',
+      retryMs: 0,
     },
   }
 }
@@ -116,19 +116,18 @@ const payload = AL.buildPayload(fields, stats)
 let t = io({ ok: true })
 eq('2xx is sent', await AL.submitWaitlist(payload, t.io), 'sent')
 eq('posts JSON to /api/contact', [t.calls.fetched[0].url, t.calls.fetched[0].init.method, JSON.parse(t.calls.fetched[0].init.body).plan], ['/api/contact', 'POST', 'growth'])
-eq('sent does not navigate', t.calls.navigated.length, 0)
+eq('sent on the first try posts once', t.calls.fetched.length, 1)
+t = io({ ok: false }, { ok: true })
+eq('a failed first try is retried once and can succeed', [await AL.submitWaitlist(payload, t.io), t.calls.fetched.length], ['sent', 2])
 t = io({ ok: false })
-eq('non-2xx is mailto', await AL.submitWaitlist(payload, t.io), 'mailto')
-const href = t.calls.navigated[0] ?? ''
-ok('mailto goes to the contact address with a subject', href.startsWith('mailto:hello@example.test?subject='), href.slice(0, 60))
+eq('two failures are failed, with no page change', [await AL.submitWaitlist(payload, t.io), t.calls.fetched.length], ['failed', 2])
+t = io('throw')
+eq('a network error is failed', await AL.submitWaitlist(payload, t.io), 'failed')
+const href = AL.mailtoHref('hello@example.test', payload)
+ok('the email fallback goes to the contact address with a subject', href.startsWith('mailto:hello@example.test?subject='), href.slice(0, 60))
 const body = decodeURIComponent(href.split('&body=')[1] ?? '')
 for (const part of [fields.email, fields.store, '300 to 1,000', 'Carrier: FedEx', 'Growth, $39 a month', 'first 3 months half price', 'Orders found: 420'])
   ok(`mailto body has "${part}"`, body.includes(part))
-t = io('throw')
-eq('a network error is mailto', await AL.submitWaitlist(payload, t.io), 'mailto')
-t = io({ ok: false })
-t.io.contact = ''
-eq('no contact address is failed', await AL.submitWaitlist(payload, t.io), 'failed')
 
 section('dialog markup')
 const html = renderToStaticMarkup(

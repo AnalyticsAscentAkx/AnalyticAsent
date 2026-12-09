@@ -36,7 +36,7 @@ export interface WaitlistPayload {
   page: '/afterlabel'
 }
 
-export type SubmitResult = 'sent' | 'mailto' | 'failed'
+export type SubmitResult = 'sent' | 'failed'
 
 const has = <T extends string>(list: readonly T[], v: string): v is T => (list as readonly string[]).includes(v)
 
@@ -88,30 +88,30 @@ export function mailtoHref(contact: string, p: WaitlistPayload): string {
   return `mailto:${contact}?subject=${encodeURIComponent('Afterlabel waitlist')}&body=${encodeURIComponent(mailtoBody(p))}`
 }
 
-/** POSTs to /api/contact. Any non-2xx (the route answers 503 when no delivery is configured) or a network
- *  error falls back to a prefilled email. 'failed' only when there is no address to fall back to. */
+/** POSTs to /api/contact, and once more after a short pause if the first try fails. Never leaves the page:
+ *  on failure the dialog says so and offers a retry and, as the visitor's own choice, a prefilled email. */
 export async function submitWaitlist(
   payload: WaitlistPayload,
-  io: { fetch: typeof fetch; navigate: (href: string) => void; contact: string; timeoutMs?: number },
+  io: { fetch: typeof fetch; timeoutMs?: number; retryMs?: number },
 ): Promise<SubmitResult> {
-  const ctl = new AbortController()
-  const timer = setTimeout(() => ctl.abort(), io.timeoutMs ?? 12000)
-  let ok = false
-  try {
-    const res = await io.fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-      signal: ctl.signal,
-    })
-    ok = res.ok
-  } catch {
-    ok = false
-  } finally {
-    clearTimeout(timer)
+  const once = async () => {
+    const ctl = new AbortController()
+    const timer = setTimeout(() => ctl.abort(), io.timeoutMs ?? 12000)
+    try {
+      const res = await io.fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal,
+      })
+      return res.ok
+    } catch {
+      return false
+    } finally {
+      clearTimeout(timer)
+    }
   }
-  if (ok) return 'sent'
-  if (!io.contact) return 'failed'
-  io.navigate(mailtoHref(io.contact, payload))
-  return 'mailto'
+  if (await once()) return 'sent'
+  await new Promise((done) => setTimeout(done, io.retryMs ?? 1500))
+  return (await once()) ? 'sent' : 'failed'
 }
