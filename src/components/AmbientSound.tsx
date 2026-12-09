@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 //   and a deep singing bowl about once a minute.
 //
 // Browsers only allow sound after the visitor clicks or presses a key, so it starts on the first one
-// and fades in slowly. On the tool pages under QUIET_PREFIX it stays off unless the visitor turned it on:
+// and fades in slowly. The button shows the current state; pressing it switches. On the tool pages under QUIET_PREFIX it stays off unless the visitor turned it on:
 // someone there came to check an invoice. The button bottom left turns it off and the choice is remembered. It goes quiet
 // while the tab is hidden.
 
@@ -306,7 +306,8 @@ export function AmbientSound() {
       onPointerDown={(e) => e.stopPropagation()}
       className="fixed bottom-4 left-4 z-40 rounded-full border border-[var(--line)] bg-[var(--bg)]/80 px-3 py-1.5 text-xs text-[var(--text-dim)] backdrop-blur transition hover:text-white"
     >
-      {on ? 'Sound off' : 'Sound on'}
+      <span aria-hidden="true">{on ? 'Sound: on' : 'Sound: off'}</span>
+      <span className="sr-only">{on ? 'Turn the ambient sound off' : 'Turn the ambient sound on'}</span>
     </button>
   )
 }
