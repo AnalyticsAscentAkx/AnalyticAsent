@@ -107,6 +107,7 @@ const NO_CHARGES =
   'No charges found in the UPS file. Open “Check which UPS columns were used” and point Net amount at the column with the charge amounts.'
 
 const SAMPLE_EVENT = 'afterlabel:run-sample'
+const NO_LINES: never[] = []
 
 /** Runs the engine on the given state. Returns the next state; fires the run's analytics event. */
 function runReport(S: State): State {
@@ -128,7 +129,8 @@ function runReport(S: State): State {
 }
 
 function sampleState(seed: number): State {
-  const d = generateSynthetic({ seed })
+  // The Zone column feeds the zone chart; amounts are identical to the default sample the hero shows.
+  const d = generateSynthetic({ seed, zones: true })
   const upsRows = parseCSV(d.ups)
   return {
     ...INITIAL,
@@ -327,7 +329,7 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
               This is the sample store: 420 synthetic orders and one month of invoice lines. Drop in your own files for your numbers.
             </p>
           ) : null}
-          <Report report={S.report} headingRef={heading} freight={S.pdf?.kind === 'ups-scs-freight'} />
+          <Report report={S.report} lines={S.pdf?.lines ?? S.parsed?.lines ?? NO_LINES} headingRef={heading} freight={S.pdf?.kind === 'ups-scs-freight'} />
         </div>
       ) : null}
     </div>

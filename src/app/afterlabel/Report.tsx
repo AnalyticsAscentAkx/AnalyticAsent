@@ -1,11 +1,15 @@
 'use client'
 
-import { ADJ_BUCKETS, type Report as EngineReport } from '@/lib/afterlabel/engine'
+import { useMemo } from 'react'
+
+import { ADJ_BUCKETS, chartSeries, estimateSavings, type ChargeLine, type Report as EngineReport } from '@/lib/afterlabel/engine'
 import { viewModel, type ViewModel } from '@/lib/afterlabel/view'
 import { track } from '@/lib/track'
 
 import { JoinButton, pill } from './Waitlist'
 import { money, pct, signed } from './format'
+import { ReportCharts } from './ReportCharts'
+import { Insights, SavingsSection } from './Savings'
 
 // The report: a pure rendering of the engine's Report. Corrections after the label are what the page is
 // about, so they take the blue; every other bucket takes the same inert grey the site's charts use.
@@ -49,15 +53,20 @@ function Figure({ label, children }: { label: string; children: React.ReactNode 
 
 export function Report({
   report,
+  lines,
   headingRef,
   freight = false,
 }: {
   report: EngineReport
+  /** The charge lines the report was run on; the engine derives the savings, insights and charts from them. */
+  lines: ChargeLine[]
   headingRef?: React.Ref<HTMLHeadingElement>
   /** An air freight invoice: weights are gross against chargeable, and shipments match on the customer reference. */
   freight?: boolean
 }) {
   const R = viewModel(report)
+  const savings = useMemo(() => estimateSavings(lines, report), [lines, report])
+  const series = useMemo(() => chartSeries(lines), [lines])
   const orders = R.hasShop
     ? [...R.withCharge].sort((a, b) => (a.result as number) - (b.result as number))
     : [...R.shipped].sort((a, b) => b.cost - a.cost)
@@ -97,6 +106,10 @@ export function Report({
           <Figure label="Orders found">{String(R.shipped.length)}</Figure>
         )}
       </dl>
+
+      <SavingsSection savings={savings} />
+      <Insights insights={savings.insights} />
+      <ReportCharts series={series} />
 
       <div className="mt-16">
         <h2 className={h2}>Where the money went</h2>

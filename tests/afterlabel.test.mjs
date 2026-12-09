@@ -9,6 +9,8 @@ import { ok, eq, section, report } from './assert.mjs'
 const AL = await import('./.build/afterlabel.mjs')
 const { WaitlistDialogMarkup } = await import('./.build/afterlabel-waitlist.mjs')
 const { RouteField } = await import('./.build/afterlabel-routefield.mjs')
+const { SavingsSection, Insights, shownLevers } = await import('./.build/afterlabel-savings.mjs')
+const { ReportCharts } = await import('./.build/afterlabel-charts.mjs')
 const E = AL.engine
 
 const read = (p) => readFileSync(p, 'utf8')
@@ -16,8 +18,8 @@ const filesIn = (dir, ext) => readdirSync(dir).filter((f) => ext.some((e) => f.e
 
 section('engine sync')
 const ENGINE_DIR = 'src/lib/afterlabel/engine'
-const EXPECTED = ['analyse', 'classify', 'csv', 'index', 'match', 'orders', 'pdf', 'pdf-text', 'scs-pdf', 'synthetic', 'types', 'ups', 'ups-headers-250', 'ups-pdf'].map((n) => `${n}.ts`)
-eq('the fourteen engine files are present', readdirSync(ENGINE_DIR).sort(), [...EXPECTED].sort())
+const EXPECTED = ['analyse', 'classify', 'csv', 'index', 'insights', 'match', 'orders', 'pdf', 'pdf-text', 'scs-pdf', 'synthetic', 'types', 'ups', 'ups-headers-250', 'ups-pdf'].map((n) => `${n}.ts`)
+eq('the fifteen engine files are present', readdirSync(ENGINE_DIR).sort(), [...EXPECTED].sort())
 const shas = new Set()
 for (const f of EXPECTED) {
   const first = read(`${ENGINE_DIR}/${f}`).split('\n')[0]
@@ -38,6 +40,41 @@ eq('orders losing money of orders with a charge', [r.shipping.ordersLosing, r.sh
 eq('statsOf the sample is null', AL.statsOf(r, true), null)
 eq('statsOf a real run', AL.statsOf(r, false), { spend: 10461, adjustmentShare: 0.092, orders: 391, losing: 356, matchedShare: 0.933 })
 eq('bucket10 and lineBucket are coarse', [AL.bucket10(0.933), AL.lineBucket(50), AL.lineBucket(5000)], [90, 'lt_100', '1k_9k'])
+
+section('savings, insights and charts on the sample')
+// The page's sample adds a Zone column; amounts must match the default sample the hero readout shows.
+const dz = E.generateSynthetic({ seed: E.SYNTHETIC_DEFAULT_SEED, zones: true })
+const zLines = E.parseUps(E.parseCSV(dz.ups)).lines
+const rz = E.analyse(zLines, { shop: E.parseShopifyOrders(E.parseCSV(dz.shop)) })
+eq('the zoned sample has the same spend and corrections', [rz.totals.spend.toFixed(2), rz.totals.adjustments.toFixed(2)], ['10461.22', '960.96'])
+const sv = E.estimateSavings(zLines, rz)
+eq('total is the sum of the levers', [sv.total.low, sv.total.high], [sv.levers.reduce((a, l) => a + l.low, 0), sv.levers.reduce((a, l) => a + l.high, 0)])
+ok('every lever has low <= high', sv.levers.every((l) => l.low <= l.high))
+eq('levers shown on the sample', shownLevers(sv).map((l) => l.id), ['address-corrections', 'dimensional-weight', 'disputable-corrections'])
+const svHtml = renderToStaticMarkup(createElement(SavingsSection, { savings: sv }))
+ok('savings heading and range', svHtml.includes('What you could save (estimate)') && svHtml.includes('a period like this one'))
+ok('savings says it is an estimate from the invoice', svHtml.includes('Estimates from your own invoice, not a quote from UPS. Each one shows how it was worked out.'))
+eq('one disclosure per shown lever', (svHtml.match(/<details/g) ?? []).length, 3)
+for (const slug of ['address-correction', 'dimensional-weight', 'shipping-charge-correction'])
+  ok(`links /afterlabel/ups-surcharges/${slug}`, svHtml.includes(`href="/afterlabel/ups-surcharges/${slug}"`))
+const inHtml = renderToStaticMarkup(createElement(Insights, { insights: sv.insights }))
+eq('insights rendered as a list', (inHtml.match(/<li/g) ?? []).length, sv.insights.length)
+const chHtml = renderToStaticMarkup(createElement(ReportCharts, { series: E.chartSeries(zLines) }))
+eq('four charts, each an img with a label', (chHtml.match(/<svg[^>]*role="img"[^>]*aria-label="[^"]+"/g) ?? []).length, 4)
+eq('a table toggle under each chart', (chHtml.match(/Show as table/g) ?? []).length, 4)
+ok('charts use only the blue, blue-light and the inert grey', [...chHtml.matchAll(/(?:fill|stroke|background)(?:=|:)"?\s*(#[0-9a-f]{3,8})/gi)].every((m) => m[1].toLowerCase() === '#64748b'))
+ok('no animation in the charts', !/<animate|transition|animation/.test(chHtml))
+
+section('freight: no parcel levers or parcel charts')
+const freightLine = (o) => ({ carrier: 'UPS', invoiceId: 'F1', invoiceDate: '2026-11-02', trackingNo: 'HAWB1', leadTrackingNo: '', refs: [], chargeCategory: '', chargeCode: '', description: 'Air Freight', net: 400, enteredWeight: 100, billedWeight: 180, zone: 'AMS-JFK', serviceLevel: 'Air freight', freight: true, raw: {}, ...o })
+const fLines = [freightLine({}), freightLine({ description: 'Fuel Surcharge', net: 60 }), freightLine({ description: 'Import Duty', net: 900 })]
+const fs = E.estimateSavings(fLines, E.analyse(fLines))
+eq('freight-only', fs.freightOnly, true)
+eq('no lever shown', shownLevers(fs).length, 0)
+eq('the savings section is omitted', renderToStaticMarkup(createElement(SavingsSection, { savings: fs })), '')
+const fHtml = renderToStaticMarkup(createElement(ReportCharts, { series: E.chartSeries(fLines) }))
+eq('only the weekly chart', (fHtml.match(/<svg/g) ?? []).length, 1)
+ok('the weekly chart is the one shown', fHtml.includes('UPS spend by week') && !fHtml.includes('by zone') && !fHtml.includes('Entered against billed'))
 
 section('waitlist client')
 const fields = { email: 'shopper@example.test', store: 'shop.example.test', parcels: '300 to 1,000', carrier: 'fedex', plan: 'growth' }

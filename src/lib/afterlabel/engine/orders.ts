@@ -1,4 +1,4 @@
-// Synced from afterlabel packages/engine/src/orders.ts at c72a9a6e02d1f13e6b5b93d2e99bcf3ba6564a66 (2026-12-09). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
+// Synced from afterlabel packages/engine/src/orders.ts at 85f3d10eac1c51e90043621aa36dffc2c8300552 (2026-12-09). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
 /* eslint-disable */
 import { norm, num } from "./csv";
 import type { ShopOrder } from "./types";

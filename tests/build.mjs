@@ -83,6 +83,8 @@ writeFileSync('tests/.build/tsconfig.jsx.json', JSON.stringify({ compilerOptions
 for (const [entry, out] of [
   ['src/app/afterlabel/Waitlist.tsx', 'afterlabel-waitlist.mjs'],
   ['src/app/afterlabel/RouteField.tsx', 'afterlabel-routefield.mjs'],
+  ['src/app/afterlabel/Savings.tsx', 'afterlabel-savings.mjs'],
+  ['src/app/afterlabel/ReportCharts.tsx', 'afterlabel-charts.mjs'],
 ]) {
   const r = await build({
     entryPoints: [entry],
