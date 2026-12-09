@@ -7,10 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node tests/build.mjs && node tests/parse.test.mjs && node tests/model.test.mjs && node tests/dora.test.mjs && node tests/waitlist.test.mjs && node tests/count.test.mjs && node tests/contribute.test.mjs && node tests/afterlabel.test.mjs"
+    "test": "node tests/build.mjs && node tests/parse.test.mjs && node tests/model.test.mjs && node tests/dora.test.mjs && node tests/waitlist.test.mjs && node tests/count.test.mjs && node tests/contribute.test.mjs && node tests/ocr.test.mjs && node tests/afterlabel.test.mjs"
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@leafac/rehype-shiki": "^2.2.1",
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",

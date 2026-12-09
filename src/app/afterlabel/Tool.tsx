@@ -14,6 +14,7 @@ import {
   parsePdfInvoice,
   parseUps,
   type PdfParseResult,
+  type PdfTextItem,
   type Report as EngineReport,
   type ShopOrder,
   type UpsFieldKey,
@@ -22,6 +23,8 @@ import {
 } from '@/lib/afterlabel/engine'
 import { count } from '@/lib/afterlabel/count'
 import type { ContributeSource } from '@/lib/afterlabel/contribute'
+import { OCR_MODEL_MB, OCR_NEEDS_WEBGPU, imageOnlyPages, isScanned } from '@/lib/afterlabel/ocr'
+import type { OcrProgress } from '@/lib/afterlabel/ocr-read'
 import { isPdf, pdfTextItems } from '@/lib/afterlabel/pdf-read'
 import { bucket10, lineBucket, statsOf } from '@/lib/afterlabel/view'
 import { track } from '@/lib/track'
@@ -46,6 +49,10 @@ interface State {
   parsed: UpsParseResult | null
   /** UPS invoice PDFs, read instead of a CSV; several weekly invoices are read as one. */
   pdf: PdfParseResult | null
+  /** The PDF lines came from on-device text recognition of a scanned PDF. */
+  ocr: boolean
+  /** Scanned PDFs waiting for the visitor to choose text recognition, and its progress once started. */
+  scan: null | { files: File[]; progress: string; webgpu: boolean }
   shop: Map<string, ShopOrder> | null
   ss: Map<string, string> | null
   sample: boolean
@@ -68,6 +75,8 @@ const INITIAL: State = {
   override: {},
   parsed: null,
   pdf: null,
+  ocr: false,
+  scan: null,
   shop: null,
   ss: null,
   sample: false,
@@ -199,11 +208,16 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
     await new Promise((done) => setTimeout(done))
     try {
       if (kind === 'ups' && files.some(isPdf)) {
-        const pdf = await readPdfs(files.filter(isPdf))
+        const pdfs = files.filter(isPdf)
+        const pdf = await readPdfs(pdfs)
+        if (!pdf) {
+          setS((s) => ({ ...s, reading: null, upsRows: null, override: {}, parsed: null, pdf: null, scan: { files: pdfs, progress: '', webgpu: !!(navigator as Navigator & { gpu?: unknown }).gpu }, status: { ...s.status, ups: { text: `${pdfs.length > 1 ? `${pdfs.length} PDFs` : file.name}: scanned image, no text`, ok: false } } }))
+          return
+        }
         const what = files.length > 1 ? `${files.length} PDFs` : file.name
         const status = { text: `${what}: ${pdf.lines.length.toLocaleString('en-US')} charge lines read`, ok: true }
         track('afterlabel_pdf_read', { kind: pdf.kind, files: Math.min(files.length, 10), warnings: Math.min(pdf.warnings.length, 5) })
-        setS((s) => ({ ...s, reading: null, upsRows: null, override: {}, parsed: null, pdf, status: { ...s.status, ups: status } }))
+        setS((s) => ({ ...s, reading: null, upsRows: null, override: {}, parsed: null, pdf, ocr: false, scan: null, status: { ...s.status, ups: status } }))
         return
       }
       const rows = parseCSV(await file.text())
@@ -211,12 +225,43 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
       const status = { text: `${file.name}: ${rows.length.toLocaleString('en-US')} rows read`, ok: true }
       setS((s) => {
         const base = { ...s, reading: null, status: { ...s.status, [kind]: status } }
-        if (kind === 'ups') return { ...base, upsRows: rows, override: {}, parsed: parseUps(rows), pdf: null }
+        if (kind === 'ups') return { ...base, upsRows: rows, override: {}, parsed: parseUps(rows), pdf: null, ocr: false, scan: null }
         if (kind === 'shop') return { ...base, shop: parseShopifyOrders(rows) }
         return { ...base, ss: parseShipStation(rows) }
       })
     } catch (err) {
       setS((s) => ({ ...s, reading: null, error: err instanceof Error ? err.message : String(err) }))
+    }
+  }
+
+  // The visitor chose on-device text recognition for the scanned PDFs. The model loads on this click, not before.
+  const readScanned = async () => {
+    const files = S.scan?.files
+    if (!files || S.scan?.progress) return
+    const show = (progress: string) => setS((s) => (s.scan ? { ...s, error: '', scan: { ...s.scan, progress } } : s))
+    show('Loading text recognition…')
+    let device = ''
+    try {
+      const { ocrPages } = await import('@/lib/afterlabel/ocr-read')
+      const onProgress = (p: OcrProgress) =>
+        show(
+          p.stage === 'download'
+            ? `Downloading the model: ${Math.min(99, Math.floor((p.loaded / p.total) * 100))}% of ${Math.round(p.total / 1e6)} MB`
+            : `Reading page ${p.page} of ${p.pages}…`,
+        )
+      const pdf = await readPdfs(files, async (f, pages, missing) => {
+        const r = await ocrPages(f, missing, onProgress)
+        device = r.device
+        return r.pages
+      })
+      if (!pdf) throw new Error('No text could be read from this PDF.')
+      const what = files.length > 1 ? `${files.length} PDFs` : files[0].name
+      const status = { text: `${what}: ${pdf.lines.length.toLocaleString('en-US')} charge lines read with text recognition. Check the totals against the invoice.`, ok: true }
+      track('afterlabel_ocr_run', { device, result: 'read', lines: lineBucket(pdf.lines.length) })
+      setS((s) => ({ ...s, pdf, ocr: true, scan: null, status: { ...s.status, ups: status } }))
+    } catch (err) {
+      track('afterlabel_ocr_run', { device: device || 'not_loaded', result: 'failed', lines: 'lt_100' })
+      setS((s) => ({ ...s, error: err instanceof Error ? err.message : String(err), scan: s.scan ? { ...s.scan, progress: '' } : null }))
     }
   }
 
@@ -321,6 +366,29 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
           </ul>
         ) : null}
 
+        {S.scan ? (
+          <div className="rule-fade mt-6 pt-6">
+            {S.scan.webgpu ? (
+              <>
+                <p className="max-w-3xl text-[var(--text-dim)]">
+                  This PDF is a scanned image. Read it with on-device text recognition? The model (about {OCR_MODEL_MB} MB)
+                  downloads once from Hugging Face; your file stays in this tab.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <button type="button" className={`${pill} disabled:cursor-not-allowed disabled:opacity-50`} disabled={!!S.scan.progress} onClick={readScanned}>
+                    Read it on this device
+                  </button>
+                  <p aria-live="polite" className="text-sm text-[var(--text-faint)]">
+                    {S.scan.progress}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <p className="max-w-3xl text-[var(--text-dim)]">This PDF is a scanned image. {OCR_NEEDS_WEBGPU}</p>
+            )}
+          </div>
+        ) : null}
+
         {S.parsed && S.upsRows ? <Mapper key={S.upsRows.length + ':' + (S.parsed.header ? 'h' : 'n')} S={S} onMap={onMap} /> : null}
       </div>
 
@@ -341,14 +409,27 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
 
 /** Where the report's lines came from, as an opt-in contribution names it. */
 function sourceOf(S: State): ContributeSource {
-  return S.pdf ? `pdf-${S.pdf.kind === 'unknown' ? 'ups-small-package' : S.pdf.kind}` : `csv-${S.parsed!.variant.id}`
+  return S.pdf ? `${S.ocr ? 'ocr' : 'pdf'}-${S.pdf.kind === 'unknown' ? 'ups-small-package' : S.pdf.kind}` : `csv-${S.parsed!.variant.id}`
 }
 
-/** Reads each PDF in this tab and joins their charge lines; warnings are prefixed with the file they came from. */
-async function readPdfs(files: File[]): Promise<PdfParseResult> {
+type ReadImagePages = (file: File, pages: PdfTextItem[][], missing: number[]) => Promise<PdfTextItem[][]>
+
+/**
+ * Reads each PDF in this tab and joins their charge lines; warnings are prefixed with the file they came from.
+ * Returns null when a PDF is a scanned image and no text recognition was given; with it, the image-only pages of
+ * those PDFs are read by it.
+ */
+async function readPdfs(files: File[], ocr?: ReadImagePages): Promise<PdfParseResult | null> {
   const results: PdfParseResult[] = []
   for (const f of files) {
-    const r = parsePdfInvoice(await pdfTextItems(f))
+    let pages = await pdfTextItems(f)
+    if (isScanned(pages)) {
+      if (!ocr) return null
+      const missing = imageOnlyPages(pages)
+      const read = await ocr(f, pages, missing)
+      pages = pages.map((p, i) => (missing.includes(i) ? read[missing.indexOf(i)] : p))
+    }
+    const r = parsePdfInvoice(pages)
     results.push({ ...r, warnings: r.warnings.map((w) => (files.length > 1 ? `${f.name}: ${w}` : w)) })
   }
   const lines = results.flatMap((r) => r.lines)

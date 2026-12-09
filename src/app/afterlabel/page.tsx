@@ -81,7 +81,7 @@ const FAQ = [
   },
   {
     q: 'Is anything uploaded?',
-    a: 'No, unless you choose to send something. The files are read in your browser tab and the matching runs there. Two requests are optional. The waitlist form, if you join it, carries your email, the plan and parcel range you pick, your store URL if you add one, and five summary figures from your report. Under a report there is an unticked box to help improve Afterlabel: if you tick it and press Send, the charge lines from that report go to our database at Cloudflare in Western Europe, with names and addresses left out and tracking numbers, order references and the invoice number replaced by one-way codes that cannot be turned back or matched to another upload. The files themselves are never sent.',
+    a: 'No, unless you choose to send something. The files are read in your browser tab and the matching runs there. Two requests are optional. The waitlist form, if you join it, carries your email, the plan and parcel range you pick, your store URL if you add one, and five summary figures from your report. Under a report there is an unticked box to help improve Afterlabel: if you tick it and press Send, the charge lines from that report go to our database at Cloudflare in Western Europe, with names and addresses left out and tracking numbers, order references and the invoice number replaced by one-way codes that cannot be turned back or matched to another upload. The files themselves are never sent. A scanned PDF can be read with on-device text recognition if you choose it: the model downloads from Hugging Face and the reading happens in your tab.',
   },
   {
     q: 'Can an app read my UPS charges directly from UPS?',

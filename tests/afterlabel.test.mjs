@@ -169,6 +169,9 @@ const ALLOWED = [
   // PDF uploads: the layout kind and capped counts only, never a file name or any text from the file.
   "track('afterlabel_pdf_read', { kind: pdf.kind, files: Math.min(files.length, 10), warnings: Math.min(pdf.warnings.length, 5) })",
   "track('afterlabel_no_charges')",
+  // On-device text recognition of a scanned PDF: the device kind, the outcome and a line-count bucket only.
+  "track('afterlabel_ocr_run', { device, result: 'read', lines: lineBucket(pdf.lines.length) })",
+  "track('afterlabel_ocr_run', { device: device || 'not_loaded', result: 'failed', lines: 'lt_100' })",
   "track('afterlabel_mapper_change', { field: key })",
   "track('afterlabel_csv_download')",
   "track('afterlabel_pricing_view')",

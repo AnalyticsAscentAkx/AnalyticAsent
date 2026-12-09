@@ -22,9 +22,12 @@
   # scripts; tightening that needs nonces and is a separate change. The value
   # here is in frame-ancestors and in refusing every origin not listed.
   # worker-src allows blob: because the matcher runs in a Web Worker.
+  # Afterlabel's text recognition for scanned PDFs, only when the visitor chooses it: the model files come from
+  # huggingface.co (redirected to its *.hf.co storage), the onnxruntime WebAssembly from cdn.jsdelivr.net, and
+  # 'wasm-unsafe-eval' lets the browser compile that WebAssembly (it allows no eval of scripts).
   # GA4 sends EU visitors' hits to region1.google-analytics.com, and the tag can
   # load a pixel from googletagmanager.com; both are allowed so EU visits count.
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://eu.i.posthog.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://eu.i.posthog.com https://api.gleif.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://eu.i.posthog.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://eu.i.posthog.com https://api.gleif.org https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # FIAA (separate brand) pages for Google and TikTok app review only: kept out of search.
 /fiaa/*

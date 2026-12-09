@@ -79,6 +79,7 @@ const al = await build({
       export * from '../src/lib/afterlabel/view.ts'
       export * from '../src/lib/afterlabel/count.ts'
       export * from '../src/lib/afterlabel/contribute.ts'
+      export * as ocr from '../src/lib/afterlabel/ocr.ts'
       export * as surcharges from '../src/lib/afterlabel/surcharges.ts'
     `,
     resolveDir: 'tests',

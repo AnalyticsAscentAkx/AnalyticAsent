@@ -97,16 +97,23 @@ export default function Privacy() {
               from this site.
             </p>
             <p>
-              Two optional lookups leave your browser, both only when you start them, and neither passes through us:
+              Three optional requests leave your browser, each only when you start it, and none passes through us:
             </p>
             <ul className="list-disc space-y-3 pl-6">
+              <li>
+                Afterlabel, for a scanned PDF only, if you choose on-device text recognition: your browser downloads
+                the Florence-2 model files (about 360 MB) from huggingface.co and the onnxruntime WebAssembly files
+                from cdn.jsdelivr.net, then caches them. These are plain file downloads; the PDF and its contents stay
+                in your tab. Hugging Face and jsDelivr see the request, as with any download, under their own
+                privacy terms.
+              </li>
               <li>
                 DORA Register Checker: the LEI codes found in your register, and nothing else, go to api.gleif.org in
                 batches of up to 200.
               </li>
               <li>Really European?: the company name you type, and then a single LEI you pick, go to api.gleif.org.</li>
             </ul>
-            <p>GLEIF publishes this data under CC0; its own privacy terms apply to those requests.</p>
+            <p>GLEIF publishes its data under CC0; its own privacy terms apply to the GLEIF requests.</p>
           </Section>
 
           <Section title="Afterlabel contributions (opt-in)">
