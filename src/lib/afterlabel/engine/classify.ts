@@ -1,4 +1,4 @@
-// Synced from afterlabel packages/engine/src/classify.ts at 17b1fe4999360365a3ee476c036e0d28552d4f2d (2026-10-23). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
+// Synced from afterlabel packages/engine/src/classify.ts at c72a9a6e02d1f13e6b5b93d2e99bcf3ba6564a66 (2026-12-09). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
 /* eslint-disable */
 import type { ChargeLine } from "./types";
 
@@ -13,6 +13,12 @@ export const BUCKET = {
   CORRECTION: "Weight and size corrections",
   RETURNS: "Returns",
   BASE: "Base freight and other",
+  // Freight (UPS Supply Chain Solutions) buckets. Only lines marked `freight` land here.
+  FREIGHT: "Air freight and other",
+  FREIGHT_SURCHARGE: "Freight fuel and security surcharges",
+  BROKERAGE: "Customs brokerage",
+  FREIGHT_FEES: "Freight handling and fees",
+  DUTIES_TAXES: "Duties and taxes (pass-through)",
 } as const;
 
 export type Bucket = (typeof BUCKET)[keyof typeof BUCKET];
@@ -22,6 +28,9 @@ export const ADJ_BUCKETS: ReadonlySet<string> = new Set<string>([
   BUCKET.ADDRESS_CORRECTION,
   BUCKET.CORRECTION,
 ]);
+
+/** Money the carrier collects for someone else (customs authorities). Not carrier cost. */
+export const PASS_THROUGH_BUCKETS: ReadonlySet<string> = new Set<string>([BUCKET.DUTIES_TAXES]);
 
 export const CATEGORY_ADJUSTMENT = "ADJ";
 export const CATEGORY_RETURN = "RTN";
@@ -60,6 +69,24 @@ export const PEAK_RE = /peak|demand surcharge/;
 export const CORRECTION_RE = /correction|audit|dimension|adjust/;
 export const RETURNS_RE = /return/;
 
+// Freight rules, tested in this order. The fee for advancing duties is carrier cost, so it is
+// checked before duties and taxes; brokerage before the general fee rule.
+export const FREIGHT_ADVANCE_FEE_RE = /disbursement|advancement/;
+export const DUTIES_TAXES_RE = /\bdut(y|ies)\b|\btax(es)?\b|\bvat\b|\bgst\b|excise/;
+export const BROKERAGE_RE = /brokerage|customs|clearance|\bentry\b/;
+export const FREIGHT_SURCHARGE_RE = /fuel|security|screening|war risk|peak/;
+export const FREIGHT_FEES_RE = /handling|terminal|pick ?up|collection|delivery|liftgate|transfer|documentation|storage|\bfee\b/;
+
+export function freightBucketOf(description: string, classification = ""): Bucket {
+  const d = description.toLowerCase();
+  if (FREIGHT_ADVANCE_FEE_RE.test(d)) return BUCKET.FREIGHT_FEES;
+  if (classification === CLASS.TAX || classification === CLASS.GOV || DUTIES_TAXES_RE.test(d)) return BUCKET.DUTIES_TAXES;
+  if (classification === CLASS.BRK || BROKERAGE_RE.test(d)) return BUCKET.BROKERAGE;
+  if (classification === CLASS.FSC || FREIGHT_SURCHARGE_RE.test(d)) return BUCKET.FREIGHT_SURCHARGE;
+  if (FREIGHT_FEES_RE.test(d)) return BUCKET.FREIGHT_FEES;
+  return BUCKET.FREIGHT;
+}
+
 export function bucketOf(description: string, category: string, chargeCode = "", classification = ""): Bucket {
   const byCode = chargeCode ? UPS_CHARGE_CODE_BUCKETS[chargeCode] : undefined;
   if (byCode) return byCode;
@@ -80,8 +107,10 @@ export function isAdjustment(category: string, bucket: string): boolean {
   return category === CATEGORY_ADJUSTMENT || ADJ_BUCKETS.has(bucket);
 }
 
-export function classifyLine(line: ChargeLine): { bucket: Bucket; adjustment: boolean } {
+export function classifyLine(line: ChargeLine): { bucket: Bucket; adjustment: boolean; passThrough: boolean } {
   const category = line.chargeCategory.toUpperCase();
-  const bucket = bucketOf(line.description, category, line.chargeCode, line.chargeClassification ?? "");
-  return { bucket, adjustment: isAdjustment(category, bucket) };
+  const bucket = line.freight
+    ? freightBucketOf(line.description, line.chargeClassification ?? "")
+    : bucketOf(line.description, category, line.chargeCode, line.chargeClassification ?? "");
+  return { bucket, adjustment: isAdjustment(category, bucket), passThrough: PASS_THROUGH_BUCKETS.has(bucket) };
 }

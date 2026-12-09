@@ -50,9 +50,12 @@ function Figure({ label, children }: { label: string; children: React.ReactNode 
 export function Report({
   report,
   headingRef,
+  freight = false,
 }: {
   report: EngineReport
   headingRef?: React.Ref<HTMLHeadingElement>
+  /** An air freight invoice: weights are gross against chargeable, and shipments match on the customer reference. */
+  freight?: boolean
 }) {
   const R = viewModel(report)
   const orders = R.hasShop
@@ -73,8 +76,15 @@ export function Report({
         </p>
       </div>
 
+      {R.passThrough > 0 ? (
+        <p className={note}>
+          Duties and taxes are paid to customs through UPS and are not UPS charges, so they are left out of UPS spend and every figure below.
+        </p>
+      ) : null}
+
       <dl className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
         <Figure label="UPS spend in this file">{money(R.total)}</Figure>
+        {R.passThrough > 0 ? <Figure label="Duties and taxes passed through">{money(R.passThrough)}</Figure> : null}
         <Figure label="Tied to an order">{pct(R.matchRate)}</Figure>
         {R.hasShop ? <Figure label="Customers paid for shipping">{money(R.charged)}</Figure> : null}
         {R.hasShop ? <Figure label="Shipping result">{signed(R.shipResult)}</Figure> : null}
@@ -195,7 +205,9 @@ export function Report({
         <div className="mt-16">
           <h2 className={h2}>Billed heavier than you entered</h2>
           <p className={note}>
-            {R.heavyCount
+            {R.heavyCount && freight
+              ? `${R.heavyCount} of ${R.pkgCount} shipments (${pct(R.heavyShare)}) were charged on a weight more than 10% above their gross weight. In air freight the chargeable weight is the greater of gross and volumetric weight, so these were billed on their size. They cost ${money(R.heavyCost)} in total.`
+              : R.heavyCount
               ? `${R.heavyCount} of ${R.pkgCount} packages (${pct(R.heavyShare)}) were billed at more than 110% of the weight on the label, usually dimensional weight. Those packages cost ${money(R.heavyCost)} in total. A smaller box or a different mailer often fixes this.`
               : 'No packages were billed meaningfully above the weight on the label, or the file has no weight columns.'}
           </p>
@@ -204,7 +216,9 @@ export function Report({
 
       {R.unmatched > 0 ? (
         <p className={`${note} mt-10`}>
-          {money(R.unmatched)} of charges could not be tied to an order. If your UPS reference field does not hold the order number, add the ShipStation shipments export.
+          {freight
+            ? `${money(R.unmatched)} of charges could not be tied to an order. Freight shipments are matched on the customer reference printed on the invoice, so add the Shopify orders export if that reference holds the order number.`
+            : `${money(R.unmatched)} of charges could not be tied to an order. If your UPS reference field does not hold the order number, add the ShipStation shipments export.`}
         </p>
       ) : null}
 

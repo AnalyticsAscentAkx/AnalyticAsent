@@ -16,8 +16,8 @@ const filesIn = (dir, ext) => readdirSync(dir).filter((f) => ext.some((e) => f.e
 
 section('engine sync')
 const ENGINE_DIR = 'src/lib/afterlabel/engine'
-const EXPECTED = ['analyse', 'classify', 'csv', 'index', 'match', 'orders', 'synthetic', 'types', 'ups', 'ups-headers-250'].map((n) => `${n}.ts`)
-eq('the ten engine files are present', readdirSync(ENGINE_DIR).sort(), [...EXPECTED].sort())
+const EXPECTED = ['analyse', 'classify', 'csv', 'index', 'match', 'orders', 'pdf', 'pdf-text', 'scs-pdf', 'synthetic', 'types', 'ups', 'ups-headers-250', 'ups-pdf'].map((n) => `${n}.ts`)
+eq('the fourteen engine files are present', readdirSync(ENGINE_DIR).sort(), [...EXPECTED].sort())
 const shas = new Set()
 for (const f of EXPECTED) {
   const first = read(`${ENGINE_DIR}/${f}`).split('\n')[0]
@@ -129,7 +129,9 @@ ok('tools card states the entry price', read('src/app/tools/page.tsx').includes(
 section('analytics allowlist')
 const ALLOWED = [
   "track('afterlabel_sample_run')",
-  "track('afterlabel_real_run', { has_shopify: !!r.hasShopify, has_shipstation: !!S.ss, ups_variant: S.parsed.variant.id, match_rate: bucket10(r.matchRate), line_count: lineBucket(r.lines.total) })",
+  "track('afterlabel_real_run', { has_shopify: !!r.hasShopify, has_shipstation: !!S.ss, ups_variant: S.pdf ? `pdf-${S.pdf.kind}` : S.parsed!.variant.id, match_rate: bucket10(r.matchRate), line_count: lineBucket(r.lines.total) })",
+  // PDF uploads: the layout kind and capped counts only, never a file name or any text from the file.
+  "track('afterlabel_pdf_read', { kind: pdf.kind, files: Math.min(files.length, 10), warnings: Math.min(pdf.warnings.length, 5) })",
   "track('afterlabel_no_charges')",
   "track('afterlabel_mapper_change', { field: key })",
   "track('afterlabel_csv_download')",

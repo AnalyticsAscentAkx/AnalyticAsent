@@ -11,7 +11,9 @@ import {
   parseCSV,
   parseShipStation,
   parseShopifyOrders,
+  parsePdfInvoice,
   parseUps,
+  type PdfParseResult,
   type Report as EngineReport,
   type ShopOrder,
   type UpsFieldKey,
@@ -19,6 +21,7 @@ import {
   type UpsParseResult,
 } from '@/lib/afterlabel/engine'
 import { count } from '@/lib/afterlabel/count'
+import { isPdf, pdfTextItems } from '@/lib/afterlabel/pdf-read'
 import { bucket10, lineBucket, statsOf } from '@/lib/afterlabel/view'
 import { track } from '@/lib/track'
 
@@ -39,6 +42,8 @@ interface State {
   upsRows: string[][] | null
   override: UpsMapping
   parsed: UpsParseResult | null
+  /** UPS invoice PDFs, read instead of a CSV; several weekly invoices are read as one. */
+  pdf: PdfParseResult | null
   shop: Map<string, ShopOrder> | null
   ss: Map<string, string> | null
   sample: boolean
@@ -60,6 +65,7 @@ const INITIAL: State = {
   upsRows: null,
   override: {},
   parsed: null,
+  pdf: null,
   shop: null,
   ss: null,
   sample: false,
@@ -73,8 +79,8 @@ const INITIAL: State = {
 const ROWS: { kind: Kind; name: string; help: string; empty: string }[] = [
   {
     kind: 'ups',
-    name: 'UPS invoice, CSV',
-    help: 'From UPS Billing Center: open an invoice or a date range and download the billing data as CSV. Files with or without a header row both work.',
+    name: 'UPS invoice, CSV or PDF',
+    help: 'From UPS Billing Center: download the billing data as CSV, or drop the invoice PDFs themselves (several at once is fine). UPS Supply Chain Solutions air freight invoices read too.',
     empty: 'The UPS file looks empty.',
   },
   {
@@ -104,10 +110,11 @@ const SAMPLE_EVENT = 'afterlabel:run-sample'
 
 /** Runs the engine on the given state. Returns the next state; fires the run's analytics event. */
 function runReport(S: State): State {
-  if (!S.parsed) return S
+  const lines = S.pdf?.lines ?? S.parsed?.lines
+  if (!lines) return S
   let r: EngineReport
   try {
-    r = analyse(S.parsed.lines, { shop: S.shop, shipstation: S.ss })
+    r = analyse(lines, { shop: S.shop, shipstation: S.ss })
   } catch (e) {
     if (e instanceof NoChargesError) {
       track('afterlabel_no_charges')
@@ -115,7 +122,7 @@ function runReport(S: State): State {
     }
     return { ...S, error: e instanceof Error ? e.message : String(e), report: null }
   }
-  if (!S.sample) track('afterlabel_real_run', { has_shopify: !!r.hasShopify, has_shipstation: !!S.ss, ups_variant: S.parsed.variant.id, match_rate: bucket10(r.matchRate), line_count: lineBucket(r.lines.total) })
+  if (!S.sample) track('afterlabel_real_run', { has_shopify: !!r.hasShopify, has_shipstation: !!S.ss, ups_variant: S.pdf ? `pdf-${S.pdf.kind}` : S.parsed!.variant.id, match_rate: bucket10(r.matchRate), line_count: lineBucket(r.lines.total) })
   if (!S.sample) count('afterlabel_real_run')
   return { ...S, error: '', report: r, runs: S.runs + 1 }
 }
@@ -180,18 +187,27 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
     heading.current.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
   }, [S.runs])
 
-  const readFile = async (kind: Kind, file: File) => {
+  const readFile = async (kind: Kind, files: File[]) => {
     const row = ROWS.find((x) => x.kind === kind)!
-    setS((s) => ({ ...(s.sample ? INITIAL : s), runs: s.runs, error: '', reading: { kind, name: file.name } }))
+    const file = files[0]
+    setS((s) => ({ ...(s.sample ? INITIAL : s), runs: s.runs, error: '', reading: { kind, name: files.length > 1 ? `${files.length} files` : file.name } }))
     // Let "Reading" paint before a large file blocks the thread.
     await new Promise((done) => setTimeout(done))
     try {
+      if (kind === 'ups' && files.some(isPdf)) {
+        const pdf = await readPdfs(files.filter(isPdf))
+        const what = files.length > 1 ? `${files.length} PDFs` : file.name
+        const status = { text: `${what}: ${pdf.lines.length.toLocaleString('en-US')} charge lines read`, ok: true }
+        track('afterlabel_pdf_read', { kind: pdf.kind, files: Math.min(files.length, 10), warnings: Math.min(pdf.warnings.length, 5) })
+        setS((s) => ({ ...s, reading: null, upsRows: null, override: {}, parsed: null, pdf, status: { ...s.status, ups: status } }))
+        return
+      }
       const rows = parseCSV(await file.text())
       if (rows.length < 2) throw new Error(row.empty)
       const status = { text: `${file.name}: ${rows.length.toLocaleString('en-US')} rows read`, ok: true }
       setS((s) => {
         const base = { ...s, reading: null, status: { ...s.status, [kind]: status } }
-        if (kind === 'ups') return { ...base, upsRows: rows, override: {}, parsed: parseUps(rows) }
+        if (kind === 'ups') return { ...base, upsRows: rows, override: {}, parsed: parseUps(rows), pdf: null }
         if (kind === 'shop') return { ...base, shop: parseShopifyOrders(rows) }
         return { ...base, ss: parseShipStation(rows) }
       })
@@ -239,8 +255,8 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
                 onDrop={(e) => {
                   e.preventDefault()
                   setDrag(null)
-                  const f = e.dataTransfer.files[0]
-                  if (f) readFile(row.kind, f)
+                  const fs = Array.from(e.dataTransfer.files)
+                  if (fs.length) readFile(row.kind, fs)
                 }}
                 className={`grid gap-x-8 gap-y-3 rounded-xl border px-4 py-5 transition sm:grid-cols-[1fr_auto] sm:items-center ${
                   drag === row.kind ? 'border-[var(--blue)]' : 'border-transparent'
@@ -261,12 +277,13 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
                     <input
                       id={id}
                       type="file"
-                      accept=".csv,text/csv"
+                      accept={row.kind === 'ups' ? '.csv,text/csv,.pdf,application/pdf' : '.csv,text/csv'}
+                      multiple={row.kind === 'ups'}
                       className="sr-only"
                       onChange={(e) => {
-                        const f = e.target.files?.[0]
+                        const fs = Array.from(e.target.files ?? [])
                         e.target.value = ''
-                        if (f) readFile(row.kind, f)
+                        if (fs.length) readFile(row.kind, fs)
                       }}
                     />
                   </label>
@@ -277,19 +294,27 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
         </div>
 
         <div className="rule-fade mt-4 flex flex-wrap items-center gap-4 pt-8">
-          <Button type="button" disabled={!S.parsed} onClick={() => setS(runReport(S))} className="disabled:cursor-not-allowed disabled:opacity-50">
+          <Button type="button" disabled={!S.parsed && !S.pdf} onClick={() => setS(runReport(S))} className="disabled:cursor-not-allowed disabled:opacity-50">
             Show my real costs
           </Button>
           <button type="button" className={pill} onClick={runSample}>
             Try it with sample data
           </button>
-          {!S.parsed ? <p className="text-sm text-[var(--text-faint)]">Add the UPS invoice to run the report.</p> : null}
+          {!S.parsed && !S.pdf ? <p className="text-sm text-[var(--text-faint)]">Add the UPS invoice to run the report.</p> : null}
         </div>
 
         {S.error ? (
           <p role="alert" className="mt-4 rounded-lg border border-[var(--line-bright)] bg-[var(--bg-card)] px-4 py-3 text-sm text-white">
             {S.error}
           </p>
+        ) : null}
+
+        {S.pdf?.warnings.length ? (
+          <ul className="mt-4 space-y-1 text-sm text-[var(--text-dim)]">
+            {S.pdf.warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
         ) : null}
 
         {S.parsed && S.upsRows ? <Mapper key={S.upsRows.length + ':' + (S.parsed.header ? 'h' : 'n')} S={S} onMap={onMap} /> : null}
@@ -302,11 +327,29 @@ export function Tool({ sampleSeed }: { sampleSeed: number }) {
               This is the sample store: 420 synthetic orders and one month of invoice lines. Drop in your own files for your numbers.
             </p>
           ) : null}
-          <Report report={S.report} headingRef={heading} />
+          <Report report={S.report} headingRef={heading} freight={S.pdf?.kind === 'ups-scs-freight'} />
         </div>
       ) : null}
     </div>
   )
+}
+
+/** Reads each PDF in this tab and joins their charge lines; warnings are prefixed with the file they came from. */
+async function readPdfs(files: File[]): Promise<PdfParseResult> {
+  const results: PdfParseResult[] = []
+  for (const f of files) {
+    const r = parsePdfInvoice(await pdfTextItems(f))
+    results.push({ ...r, warnings: r.warnings.map((w) => (files.length > 1 ? `${f.name}: ${w}` : w)) })
+  }
+  const lines = results.flatMap((r) => r.lines)
+  if (!lines.length) {
+    throw new Error(
+      results.every((r) => r.kind === 'unknown')
+        ? 'This PDF does not look like a UPS invoice. Download the invoice from UPS Billing Center, or use the CSV.'
+        : 'No charge lines could be read from this PDF. The CSV from UPS Billing Center always works; if you can, send us the PDF layout so we can add it.',
+    )
+  }
+  return { ...results[0], lines, warnings: results.flatMap((r) => r.warnings) }
 }
 
 function Mapper({ S, onMap }: { S: State; onMap: (key: UpsFieldKey, value: number) => void }) {

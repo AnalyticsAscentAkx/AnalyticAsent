@@ -24,6 +24,7 @@
     "fast-glob": "^3.3.3",
     "framer-motion": "^12.23.11",
     "next": "^15",
+    "pdfjs-dist": "6.4.299",
     "react": "^19",
     "react-dom": "^19",
     "read-excel-file": "^9.3.10",

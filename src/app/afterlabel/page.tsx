@@ -70,7 +70,7 @@ const FAQ = [
   },
   {
     q: 'Which UPS file do I need?',
-    a: 'The billing data CSV from UPS Billing Center. Open an invoice or a date range, download as CSV, and drop the file in. UPS ships this file with or without a header row and in a 250-column layout that grows to 270 columns from September 2026; all of these are read, and a column mapper is there for anything unusual.',
+    a: 'Either the billing data CSV or the invoice PDF from UPS Billing Center. The CSV is the most complete: open an invoice or a date range, download as CSV, and drop the file in. UPS ships it with or without a header row and in a 250-column layout that grows to 270 columns from September 2026; all of these are read, and a column mapper is there for anything unusual. If you only have the PDFs, drop them in, several at once if you like; air freight invoices from UPS Supply Chain Solutions read too, with duties and taxes kept apart from UPS charges. The PDF is read in your browser like the CSV.',
   },
   {
     q: 'Does this work if a 3PL ships for me?',
@@ -102,7 +102,7 @@ export default function Afterlabel() {
       />
       <SoftwareStructuredData
         name="Afterlabel"
-        description="Tie a UPS invoice CSV to Shopify orders and see the charges added after the label. Runs entirely in the browser; nothing is uploaded."
+        description="Tie a UPS invoice CSV or PDF to Shopify orders and see the charges added after the label. Runs entirely in the browser; nothing is uploaded."
         path="/afterlabel"
       />
       <WaitlistProvider contact={CONTACT_EMAIL}>

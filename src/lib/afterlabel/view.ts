@@ -33,6 +33,7 @@ export function viewModel(r: Report) {
     adjTotal: r.totals.adjustments,
     matched: r.totals.matched,
     unmatched: r.totals.unmatched,
+    passThrough: r.totals.passThrough,
     buckets: new Map(r.buckets.map((b) => [b.bucket, b.amount])),
     bucketList: r.buckets,
     adjShare: r.totals.adjustmentShare,

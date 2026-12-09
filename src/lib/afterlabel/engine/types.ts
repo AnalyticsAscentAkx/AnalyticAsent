@@ -1,4 +1,4 @@
-// Synced from afterlabel packages/engine/src/types.ts at 17b1fe4999360365a3ee476c036e0d28552d4f2d (2026-10-23). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
+// Synced from afterlabel packages/engine/src/types.ts at c72a9a6e02d1f13e6b5b93d2e99bcf3ba6564a66 (2026-12-09). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
 /* eslint-disable */
 export type Carrier = "UPS";
 
@@ -20,6 +20,11 @@ export interface ChargeLine {
   billedWeight: number;
   zone: string;
   serviceLevel: string;
+  /**
+   * True for UPS Supply Chain Solutions freight lines (air freight PDF). Classification then uses
+   * the freight buckets, and duties and taxes count as pass-through, not carrier cost.
+   */
+  freight?: boolean;
   /** Only the mapped source fields, keyed by header name. Recipient columns are never kept. */
   raw: Record<string, string>;
 }
@@ -83,6 +88,8 @@ export interface Report {
     unmatched: number;
     /** adjustments / spend, 0 when spend is 0. */
     adjustmentShare: number;
+    /** Duties and taxes the carrier advanced. Kept out of spend, buckets and order cost. */
+    passThrough: number;
   };
   /** matched / spend by money, 0 when spend is 0. */
   matchRate: number;

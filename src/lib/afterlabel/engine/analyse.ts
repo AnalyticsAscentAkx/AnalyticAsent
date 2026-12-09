@@ -1,4 +1,4 @@
-// Synced from afterlabel packages/engine/src/analyse.ts at 17b1fe4999360365a3ee476c036e0d28552d4f2d (2026-10-23). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
+// Synced from afterlabel packages/engine/src/analyse.ts at c72a9a6e02d1f13e6b5b93d2e99bcf3ba6564a66 (2026-12-09). Do not edit here: change it in the afterlabel repo and run scripts/sync-afterlabel.sh.
 /* eslint-disable */
 import { norm } from "./csv";
 import { ADJ_BUCKETS, classifyLine } from "./classify";
@@ -30,13 +30,15 @@ export function analyse(chargeLines: ChargeLine[], src: MatchSources = {}): Repo
 
   const buckets = new Map<string, { amount: number; adjustment: boolean }>();
   const pk = new Map<string, { entered: number; billed: number; cost: number }>();
-  let total = 0, adjTotal = 0, matched = 0, unmatched = 0, lines = 0, matchedLines = 0;
+  let total = 0, adjTotal = 0, matched = 0, unmatched = 0, lines = 0, matchedLines = 0, passThrough = 0, passLines = 0;
 
   for (const line of chargeLines) {
     const net = line.net;
     if (!net) continue;
+    const { bucket, adjustment, passThrough: pass } = classifyLine(line);
+    // Duties and taxes are the customs authority's money, so they stay out of spend and order cost.
+    if (pass) { passThrough += net; passLines++; continue; }
     lines++;
-    const { bucket, adjustment } = classifyLine(line);
     total += net;
     if (adjustment) adjTotal += net;
     const b = buckets.get(bucket) ?? { amount: 0, adjustment: false };
@@ -67,7 +69,7 @@ export function analyse(chargeLines: ChargeLine[], src: MatchSources = {}): Repo
       matchedLines++;
     } else unmatched += net;
   }
-  if (!lines) throw new NoChargesError();
+  if (!lines && !passLines) throw new NoChargesError();
 
   const shipped = [...orders.values()].filter((o) => o.cost !== 0);
   const withCharge = shipped.filter((o) => o.charged !== null);
@@ -96,7 +98,7 @@ export function analyse(chargeLines: ChargeLine[], src: MatchSources = {}): Repo
   }));
   return {
     hasShopify: hasShop,
-    totals: { spend: total, adjustments: adjTotal, matched, unmatched, adjustmentShare: total ? adjTotal / total : 0 },
+    totals: { spend: total, adjustments: adjTotal, matched, unmatched, adjustmentShare: total ? adjTotal / total : 0, passThrough },
     matchRate: total ? matched / total : 0,
     lines: { total: lines, matched: matchedLines, unmatched: lines - matchedLines },
     lineMatchRate: lines ? matchedLines / lines : 0,
