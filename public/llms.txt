@@ -10,7 +10,7 @@ The guides answer one question each and cite the regulator's own documents, name
 - [Unit Economics Calculator](https://analyticascent.com/unit-economics): contribution margin, break-even volume, sensitivity analysis and a demand forecast.
 - [Quote Matcher](https://analyticascent.com/cm-optimiser): matches a new part against parts already quoted and anchors a should-cost price to them.
 - [Data Clinic](https://analyticascent.com/data-clinic): profiles a messy CSV or Excel file for duplicates, mixed units, decimal conventions and inconsistent spellings, and returns a cleaned copy.
-- [Afterlabel](https://analyticascent.com/afterlabel): ties a UPS invoice CSV to a Shopify orders export to show what UPS charged per order, including surcharges and corrections added after the label, in the browser.
+- [Afterlabel](https://analyticascent.com/afterlabel): free UPS invoice checker. Reads a UPS invoice CSV or PDF (small-package invoices from UPS Billing Center and UPS Supply Chain Solutions air freight invoices) with a Shopify orders export, and shows what UPS charged per order, including surcharges and corrections added after the label. Duties and taxes are kept apart from UPS charges. Runs in the browser; nothing is uploaded.
 - [All tools](https://analyticascent.com/tools): the hub page for the tools above.
 
 ## Guides
@@ -20,6 +20,22 @@ The guides answer one question each and cite the regulator's own documents, name
 - [LEI or EUID for each ICT provider](https://analyticascent.com/guides/dora-lei-vs-euid-ict-provider-identifier): which identifier each ICT provider needs, including non-EU providers and lapsed LEIs.
 - [DORA Register of Information templates explained](https://analyticascent.com/guides/dora-register-of-information-templates-explained): what goes in each template from B_01.01 to B_99.01 and how the tables link.
 - [All guides](https://analyticascent.com/guides): the hub page for the guides above.
+
+## UPS invoice charges
+
+One page per charge on a UPS invoice: when UPS applies it, how to check it on the invoice and how to dispute it. Every statement cites UPS's own page or Tariff section with the date checked.
+
+- [Fuel Surcharge](https://analyticascent.com/afterlabel/ups-surcharges/fuel-surcharge): A weekly percentage on top of transportation charges, tied to EIA diesel and jet fuel prices.
+- [Residential Surcharge](https://analyticascent.com/afterlabel/ups-surcharges/residential-surcharge): Applies when the entered or the actual delivery address is a home, including a business run from a home.
+- [Delivery Area Surcharge](https://analyticascent.com/afterlabel/ups-surcharges/delivery-area-surcharge): A per-package charge for certain ZIP codes: Delivery Area or Extended in the 48 states, Remote Area in Alaska and Hawaii.
+- [Additional Handling](https://analyticascent.com/afterlabel/ups-surcharges/additional-handling): Packages over 50 lb, over 48 in long or 30 in on the second side, or not packed in corrugated cardboard.
+- [Large Package Surcharge](https://analyticascent.com/afterlabel/ups-surcharges/large-package-surcharge): Length plus girth over 130 in, length over 96 in, weight over 110 lb or more than 17,280 cubic inches.
+- [Over Maximum Limits](https://analyticascent.com/afterlabel/ups-surcharges/over-maximum-limits): Packages over 150 lb, 108 in long or 165 in in length plus girth, which UPS does not accept.
+- [Shipping Charge Correction](https://analyticascent.com/afterlabel/ups-surcharges/shipping-charge-correction): Charges UPS adds after auditing a package’s weight, dimensions, service or address type.
+- [Address Correction](https://analyticascent.com/afterlabel/ups-surcharges/address-correction): Charged to the shipper when UPS corrects or completes an incorrect or incomplete address.
+- [Demand Surcharge](https://analyticascent.com/afterlabel/ups-surcharges/demand-surcharge): Per-package surcharges during UPS Demand Periods, by service and package type, cumulative with other charges.
+- [Dimensional Weight](https://analyticascent.com/afterlabel/ups-surcharges/dimensional-weight): Length x width x height divided by 139 for Daily Rates or 166 for Retail Rates, rounded up to the next pound.
+- [All UPS surcharges](https://analyticascent.com/afterlabel/ups-surcharges): the hub page for the charges above.
 
 ## Dataset
 
