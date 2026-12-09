@@ -46,6 +46,17 @@ const countRoute = await build({
 })
 writeFileSync('tests/.build/count-route.mjs', countRoute.outputFiles[0].text)
 
+// The sitemap, the same way, so the tests read the URLs it actually emits.
+const sitemap = await build({
+  entryPoints: ['src/app/sitemap.ts'],
+  bundle: true,
+  format: 'esm',
+  write: false,
+  platform: 'neutral',
+  alias: { '@': './src' },
+})
+writeFileSync('tests/.build/sitemap.mjs', sitemap.outputFiles[0].text)
+
 // Afterlabel: the synced engine and the page's pure helpers, then the waitlist dialog and the hero visual as
 // components (React stays external, so the test renders them with the site's own react-dom/server).
 const al = await build({
@@ -56,6 +67,7 @@ const al = await build({
       export * from '../src/lib/afterlabel/pricing.ts'
       export * from '../src/lib/afterlabel/view.ts'
       export * from '../src/lib/afterlabel/count.ts'
+      export * as surcharges from '../src/lib/afterlabel/surcharges.ts'
     `,
     resolveDir: 'tests',
     loader: 'ts',

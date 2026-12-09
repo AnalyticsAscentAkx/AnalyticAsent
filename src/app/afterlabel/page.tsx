@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { ContactSection } from '@/components/ContactSection'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
@@ -13,6 +15,7 @@ import {
   parseUps,
 } from '@/lib/afterlabel/engine'
 import { OFFER_LINE, PLANS } from '@/lib/afterlabel/pricing'
+import { SURCHARGE_INDEX_PATH } from '@/lib/afterlabel/surcharges'
 import { CONTACT_EMAIL, pageMetadata } from '@/lib/site'
 
 import { RouteField } from './RouteField'
@@ -253,6 +256,12 @@ export default function Afterlabel() {
           <FadeIn>
             <div className="border-t border-[var(--line)] pt-10">
               <Faq items={FAQ} />
+              <p className="mt-10 text-[var(--text-dim)]">
+                <Link href={SURCHARGE_INDEX_PATH} className="font-semibold text-[var(--blue-light)] hover:underline">
+                  What each UPS surcharge on your invoice means
+                </Link>
+                , with UPS&apos;s own sources and dates.
+              </p>
             </div>
           </FadeIn>
         </Container>

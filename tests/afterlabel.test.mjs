@@ -205,4 +205,31 @@ ok('reduced motion stops every animation', /@media \(prefers-reduced-motion: red
 ok('no offset-path support hides trucks and rings', rf.includes('@supports not (offset-path'))
 ok('no script in the hero', !/<script|requestAnimationFrame/.test(read('src/app/afterlabel/RouteField.tsx')))
 
+section('UPS surcharge pages')
+const SC = AL.surcharges
+const { default: sitemap } = await import('./.build/sitemap.mjs')
+const mapped = new Set(sitemap().map((u) => u.url))
+const onUps = (href) => /(^|\.)ups\.com$/.test(new URL(href).hostname)
+eq('ten charges', SC.SURCHARGES.length, 10)
+eq('slugs are unique', new Set(SC.SURCHARGES.map((s) => s.slug)).size, SC.SURCHARGES.length)
+for (const [id, src] of Object.entries(SC.SOURCES)) {
+  ok(`source ${id} is on ups.com`, onUps(src.href), src.href)
+  ok(`source ${id} has a dated line`, /\b20\d\d\b/.test(src.date), src.date)
+}
+ok('the index is in the sitemap', mapped.has(`https://analyticascent.com${SC.SURCHARGE_INDEX_PATH}`))
+for (const s of SC.SURCHARGES) {
+  const facts = [s.definition, ...s.applies, ...(s.figures ?? []), ...s.checkUps, ...s.dispute]
+  ok(`${s.slug}: every fact names a known source`, facts.every((f) => SC.SOURCES[f.src]))
+  ok(`${s.slug}: cites a ups.com source with a date`, SC.sourcesOf(s).some((id) => onUps(SC.SOURCES[id].href) && /\b20\d\d\b/.test(SC.SOURCES[id].date)))
+  ok(`${s.slug}: title at most 55 characters`, s.title.length <= 55, String(s.title.length))
+  ok(`${s.slug}: description 120 to 155 characters`, s.description.length >= 120 && s.description.length <= 155, String(s.description.length))
+  ok(`${s.slug}: 2 to 4 FAQ questions`, s.faq.length >= 2 && s.faq.length <= 4)
+  ok(`${s.slug}: 3 or 4 sibling links, all real pages`, s.related.length >= 3 && s.related.length <= 4 && s.related.every((r) => r !== s.slug && SC.surchargeBySlug(r)))
+  ok(`${s.slug}: in the sitemap`, mapped.has(`https://analyticascent.com${SC.surchargePath(s.slug)}`))
+}
+const SC_FILES = ['src/lib/afterlabel/surcharges.ts', 'src/app/afterlabel/ups-surcharges/page.tsx', 'src/app/afterlabel/ups-surcharges/[slug]/page.tsx']
+for (const [name, re] of [['em dash', /—/], ['model or vendor name', /claude|anthropic/i], ['personal or employer name', /(?<!cr)aakash|ravindranath|chavan|enviolo/i]])
+  eq(`surcharge pages have no ${name}`, SC_FILES.filter((f) => re.test(read(f))), [])
+ok('the Afterlabel page links the index', read('src/app/afterlabel/page.tsx').includes('href={SURCHARGE_INDEX_PATH}'))
+
 report()
