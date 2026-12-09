@@ -1,3 +1,4 @@
+import { AmbientSound } from '@/components/AmbientSound'
 import { ConsentBanner } from '@/components/ConsentBanner'
 import { type Metadata } from 'next'
 
@@ -50,6 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <SiteStructuredData />
         <Analytics />
         <ConsentBanner />
+        <AmbientSound />
       </body>
     </html>
   )

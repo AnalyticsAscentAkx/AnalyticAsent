@@ -29,7 +29,7 @@ const CSS = `
 @keyframes rf-trail { from { stroke-dashoffset: 1070 } to { stroke-dashoffset: 70 } }
 .rf-ring { transform-box: fill-box; transform-origin: center; opacity: 0;
   animation: rf-arrive var(--d) linear infinite; animation-delay: var(--s); }
-@keyframes rf-arrive { 0% { transform: scale(.4); opacity: .7 } 7% { transform: scale(2.8); opacity: 0 } 100% { opacity: 0 } }
+@keyframes rf-arrive { 0% { transform: scale(.6); opacity: .35 } 14% { transform: scale(2.2); opacity: 0 } 100% { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) {
   .rf-truck, .rf-head, .rf-ring { animation: none }
   .rf-truck { offset-distance: var(--p) }
@@ -40,7 +40,10 @@ const CSS = `
 
 type Vars = React.CSSProperties & Record<`--${string}`, string>
 
-const timing = (t: (typeof TOURS)[number]): Vars => ({ '--d': `${t.dur}s`, '--s': `${t.delay}s` })
+// Everything runs at SLOW times the tour's listed duration, so the field drifts rather than drives.
+const SLOW = 2.2
+
+const timing = (t: (typeof TOURS)[number]): Vars => ({ '--d': `${Math.round(t.dur * SLOW)}s`, '--s': `${Math.round(t.delay * SLOW)}s` })
 
 export function RouteField() {
   return (
@@ -58,7 +61,7 @@ export function RouteField() {
         </g>
         <g fill="none" stroke="var(--blue-light)" strokeWidth="1.4" strokeLinecap="round">
           {TOURS.map((t) => (
-            <path key={t.d} className="rf-head" pathLength={1000} d={t.d} style={timing(t)} />
+            <path key={t.d} className="rf-head" pathLength={1000} d={t.d} opacity="0.7" style={timing(t)} />
           ))}
         </g>
         <g fill="rgb(147 197 253 / 0.55)">
