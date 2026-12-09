@@ -7,6 +7,7 @@ import { FadeIn } from '@/components/FadeIn'
 import { Breadcrumbs, Faq } from '@/components/Faq'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
+import { ArticleStructuredData } from '@/components/StructuredData'
 import {
   CHECKED,
   DISPUTE,
@@ -58,6 +59,7 @@ export default async function SurchargePage({ params }: { params: Promise<{ slug
 
   return (
     <RootLayout>
+      <ArticleStructuredData headline={s.h1} description={s.description} path={surchargePath(s.slug)} published="2026-12-09" about={['UPS', s.name]} />
       <Breadcrumbs
         trail={[
           { name: 'Home', path: '/' },

@@ -7,6 +7,7 @@ import { FadeIn } from '@/components/FadeIn'
 import { Breadcrumbs, Faq } from '@/components/Faq'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
+import { ArticleStructuredData } from '@/components/StructuredData'
 import { SURCHARGE_INDEX_PATH } from '@/lib/afterlabel/surcharges'
 import { GUIDES_CHECKED, UPS_GUIDES, upsGuideBySlug, upsGuidePath, type GuideFact, type Source, type UpsGuide } from '@/lib/afterlabel/ups-guides'
 import { pageMetadata } from '@/lib/site'
@@ -82,6 +83,7 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
 
   return (
     <RootLayout>
+      <ArticleStructuredData headline={g.h1} description={g.description} path={upsGuidePath(g.slug)} published="2026-12-09" about={['UPS', ...g.keywords.slice(0, 1)]} />
       <Breadcrumbs
         trail={[
           { name: 'Home', path: '/' },

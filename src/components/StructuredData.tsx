@@ -123,3 +123,46 @@ export function SoftwareStructuredData({
     />
   )
 }
+
+/**
+ * A sourced explainer page. The dates are the ones printed on the page (when the sources were read), so
+ * the markup never claims a freshness the content does not have.
+ */
+export function ArticleStructuredData({
+  headline,
+  description,
+  path,
+  published,
+  modified = published,
+  about,
+}: {
+  headline: string
+  description: string
+  path: string
+  /** ISO date the page first went live. */
+  published: string
+  /** ISO date the sources were last checked. */
+  modified?: string
+  about?: string[]
+}) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    url: `${SITE_URL}${path}`,
+    mainEntityOfPage: `${SITE_URL}${path}`,
+    datePublished: published,
+    dateModified: modified,
+    author: { '@id': `${SITE_URL}/#organization` },
+    publisher: ORG,
+    ...(about?.length ? { about: about.map((name) => ({ '@type': 'Thing', name })) } : {}),
+    inLanguage: 'en-US',
+  }
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  )
+}

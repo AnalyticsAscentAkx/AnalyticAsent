@@ -63,6 +63,17 @@ export default function Home() {
                 </Link>{' '}
                 We traced who owns the products on Europe&rsquo;s buy-European directories, from company registers.
               </p>
+              <p className="mt-2 text-sm text-[var(--text-dim)]">
+                Also new:{' '}
+                <Link href="/afterlabel" className="text-[var(--blue-light)] hover:underline">
+                  a free UPS invoice checker
+                </Link>{' '}
+                and{' '}
+                <Link href="/afterlabel/ups-surcharges" className="text-[var(--blue-light)] hover:underline">
+                  what every UPS surcharge means
+                </Link>
+                , from UPS&rsquo;s own pages.
+              </p>
             </div>
             {/* The object. Real benchmark figures, drawn as the engine's own
                 readout, over the field the solver behind it is working. */}

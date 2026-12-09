@@ -6,6 +6,7 @@ import { FadeIn } from '@/components/FadeIn'
 import { Breadcrumbs, Faq } from '@/components/Faq'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
+import { ArticleStructuredData } from '@/components/StructuredData'
 import { CHECKED, DISPUTE, GUARANTEE, SOURCES, SURCHARGES, SURCHARGE_INDEX_PATH, surchargePath } from '@/lib/afterlabel/surcharges'
 import { pageMetadata } from '@/lib/site'
 
@@ -71,6 +72,13 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export default function DisputeUpsCharges() {
   return (
     <RootLayout>
+      <ArticleStructuredData
+        headline="How to dispute a UPS charge"
+        description="How to dispute a UPS charge or adjustment: the Billing Center steps, what the request must include and the 180-day limit in the UPS Tariff."
+        path={PATH}
+        published="2026-12-09"
+        about={['UPS', 'UPS billing dispute']}
+      />
       <Breadcrumbs
         trail={[
           { name: 'Home', path: '/' },

@@ -8,6 +8,7 @@ import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
+import { UPS_GUIDES, upsGuidePath } from '@/lib/afterlabel/ups-guides'
 import { SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -177,6 +178,30 @@ export default function Tools() {
             </FadeIn>
           ))}
         </div>
+      </Container>
+
+      <Container className="mt-20 sm:mt-28">
+        <FadeIn>
+          <div className="border-t border-[var(--line)] pt-10">
+            <h2 className="font-display text-2xl font-medium text-white">UPS invoice guides</h2>
+            <p className="mt-4 max-w-3xl text-[var(--text-dim)]">
+              The questions behind the UPS invoice checker, each answered from UPS&apos;s own pages with the date read.
+            </p>
+            <ul role="list" className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              {[
+                ['/afterlabel/ups-surcharges', 'Every UPS surcharge on your invoice, explained'],
+                ['/afterlabel/dispute-ups-charges', 'How to dispute a UPS charge'],
+                ...UPS_GUIDES.map((g) => [upsGuidePath(g.slug), g.h1]),
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="text-[var(--blue-light)] hover:underline">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </FadeIn>
       </Container>
 
       <Container className="mt-20 sm:mt-28">
