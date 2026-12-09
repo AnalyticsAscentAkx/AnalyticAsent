@@ -282,7 +282,7 @@ export const SURCHARGES: Surcharge[] = [
   {
     slug: 'additional-handling',
     name: 'Additional Handling',
-    title: 'UPS additional handling charge: when it applies',
+    title: 'UPS additional handling surcharge: when it applies',
     h1: 'UPS Additional Handling charge: when it applies',
     description:
       'The weight, size and packaging rules that trigger a UPS Additional Handling charge, poly mailers over 18 in included, and the peak rate to January 2027.',
@@ -459,11 +459,11 @@ export const SURCHARGES: Surcharge[] = [
   {
     slug: 'shipping-charge-correction',
     name: 'Shipping Charge Correction',
-    title: 'UPS shipping charge correction: what it means',
-    h1: 'UPS shipping charge correction: what it means',
+    title: 'UPS shipping charge correction (adjustment) explained',
+    h1: 'UPS shipping charge correction: the adjustment after you ship',
     description:
-      'What a UPS shipping charge correction is, the common types (weight, dimensions, residential, additional handling) and the 180-day limit to dispute one.',
-    keywords: ['UPS shipping charge correction', 'UPS shipping charge correction dispute', 'UPS audit fee', 'UPS weight correction', 'UPS charge correction after delivery'],
+      'Why UPS added an adjustment after you shipped: what a shipping charge correction is, the common types, the audit fee and the 180-day limit to dispute it.',
+    keywords: ['UPS shipping charge correction', 'UPS adjustment fee', 'UPS adjustment charge', 'UPS charged me more than the label', 'UPS shipping charge correction dispute', 'UPS audit fee', 'UPS weight correction'],
     line: 'Charges UPS adds after auditing a package’s weight, dimensions, service or address type.',
     definition: {
       text: 'UPS reserves the right to audit any package, shipment or invoice and to bill for charges based on the characteristics of, and services requested for, the shipments actually tendered: weight, dimensions, service and the charges that apply. UPS may increase, adjust or assess charges based on the audit, and an audit fee may be assessed for shipping charge corrections.',
@@ -494,8 +494,8 @@ export const SURCHARGES: Surcharge[] = [
         a: 'A charge UPS adds after auditing a package. Section 52 of the UPS Tariff (effective April 17, 2026) lets UPS audit any package, shipment or invoice to verify service selection, dimensions, weight and the applicability of charges, and bill based on what was actually tendered. UPS lists the common types as Dimensional Weight, Additional Handling, Residential Surcharge, Incorrect Weight, Over Maximum Size and Large Package Surcharges.',
       },
       {
-        q: 'Why was my UPS package billed at a different weight?',
-        a: 'UPS may weigh and measure packages using any method it deems appropriate, including multidimensional measuring devices, and the Tariff notes that dimensions may change in transit (section 52). UPS says Incorrect Weight corrections occur when the weight of a package is different from the weight indicated at the time of shipping.',
+        q: 'Why did UPS add an adjustment to my invoice after I shipped?',
+        a: 'UPS reserves the right to audit any package, shipment or invoice and to bill for the characteristics of the shipment actually tendered: weight, dimensions, service and the charges that apply. When the audit finds a difference, UPS may increase, adjust or assess charges, and those show up on the invoice after the label was bought (UPS Tariff, section 52, effective April 17, 2026).',
       },
       {
         q: 'Does UPS charge a fee for a shipping charge correction?',
@@ -511,7 +511,7 @@ export const SURCHARGES: Surcharge[] = [
   {
     slug: 'address-correction',
     name: 'Address Correction',
-    title: 'UPS address correction charge: when it applies',
+    title: 'UPS address correction fee: when UPS charges it',
     h1: 'UPS address correction charge: when it applies',
     description:
       'When UPS charges an address correction fee: P.O. boxes, missing suite or unit numbers, old addresses, wrong ZIP codes. Why the shipper always pays it.',
@@ -550,11 +550,11 @@ export const SURCHARGES: Surcharge[] = [
     slug: 'demand-surcharge',
     name: 'Demand Surcharge',
     aka: ['Peak Surcharge', 'Peak/Demand Surcharge'],
-    title: 'UPS demand surcharge: peak rates to January 2027',
+    title: 'UPS peak season (demand) surcharge to January 2027',
     h1: 'UPS Demand Surcharge (peak surcharge): rates to January 2027',
     description:
       'The UPS Demand Surcharge, also called the peak surcharge: which packages it applies to and the per-package rates for each period up to January 16, 2027.',
-    keywords: ['UPS demand surcharge', 'UPS peak surcharge', 'UPS peak surcharge 2026', 'UPS ground residential peak surcharge', 'UPS large package peak surcharge'],
+    keywords: ['UPS demand surcharge', 'UPS peak season surcharge', 'UPS peak surcharge', 'UPS peak surcharge 2026', 'UPS holiday surcharge', 'UPS ground residential peak surcharge', 'UPS large package peak surcharge'],
     line: 'Per-package surcharges during UPS Demand Periods, by service and package type, cumulative with other charges.',
     definition: {
       text: 'UPS applies one or more Demand Surcharges to certain packages tendered during a Demand Period. They apply cumulatively if a package meets more than one criterion, and in addition to any other applicable charges.',
@@ -624,7 +624,7 @@ export const SURCHARGES: Surcharge[] = [
   {
     slug: 'dimensional-weight',
     name: 'Dimensional Weight',
-    title: 'UPS dimensional weight: formula and divisor',
+    title: 'UPS dim weight: formula and divisors 139 and 166',
     h1: 'UPS dimensional weight: the formula and the divisor',
     description:
       'How UPS calculates dimensional weight: length x width x height divided by 139 for Daily Rates or 166 for Retail Rates, rounded up to the next whole pound.',

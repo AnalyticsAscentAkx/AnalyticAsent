@@ -36,6 +36,7 @@ One page per charge on a UPS invoice: when UPS applies it, how to check it on th
 - [Demand Surcharge](https://analyticascent.com/afterlabel/ups-surcharges/demand-surcharge): Per-package surcharges during UPS Demand Periods, by service and package type, cumulative with other charges.
 - [Dimensional Weight](https://analyticascent.com/afterlabel/ups-surcharges/dimensional-weight): Length x width x height divided by 139 for Daily Rates or 166 for Retail Rates, rounded up to the next pound.
 - [All UPS surcharges](https://analyticascent.com/afterlabel/ups-surcharges): the hub page for the charges above.
+- [How to dispute a UPS charge](https://analyticascent.com/afterlabel/dispute-ups-charges): the Billing Center steps, what the request must include and the 180-day limit in section 53.1 of the UPS Tariff, with sources.
 
 ## Dataset
 

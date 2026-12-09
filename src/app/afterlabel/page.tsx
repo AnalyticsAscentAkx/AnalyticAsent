@@ -24,7 +24,7 @@ import { Tool } from './Tool'
 import { JoinLink, PlanButton, PricingViewTracker, WaitlistDialog, WaitlistProvider } from './Waitlist'
 
 export const metadata = pageMetadata({
-  title: 'UPS invoice checker: true cost per order',
+  title: 'Free UPS invoice checker: what UPS charged per order',
   ogTitle: 'Afterlabel: see what UPS really charged you, order by order',
   description:
     'See what UPS really charged per Shopify order, including surcharges and corrections added after the label. Free UPS invoice checker, runs in your browser.',
@@ -68,7 +68,7 @@ const APP_POINTS = [
 
 const FAQ = [
   {
-    q: 'Why is my UPS bill higher than the label price?',
+    q: 'Why did UPS charge me more than the label price?',
     a: 'The label price covers the base rate at the time you shipped. UPS adds the rest when it processes the package and again when it audits it: fuel, residential and delivery-area surcharges, additional handling, address corrections, and shipping charge corrections where the measured weight or size was above what was entered. Those lines appear only on the invoice, usually one to two weeks later, which is why the label tool and the bill disagree.',
   },
   {
@@ -260,7 +260,11 @@ export default function Afterlabel() {
                 <Link href={SURCHARGE_INDEX_PATH} className="font-semibold text-[var(--blue-light)] hover:underline">
                   What each UPS surcharge on your invoice means
                 </Link>
-                , with UPS&apos;s own sources and dates.
+                , with UPS&apos;s own sources and dates, and{' '}
+                <Link href="/afterlabel/dispute-ups-charges" className="font-semibold text-[var(--blue-light)] hover:underline">
+                  how to dispute a UPS charge
+                </Link>
+                .
               </p>
             </div>
           </FadeIn>

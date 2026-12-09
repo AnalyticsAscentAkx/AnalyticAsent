@@ -83,6 +83,10 @@ export default function Guides() {
             <Link href="/afterlabel/ups-surcharges" className="text-[var(--blue-light)] hover:underline">
               All UPS surcharges
             </Link>
+            {' · '}
+            <Link href="/afterlabel/dispute-ups-charges" className="text-[var(--blue-light)] hover:underline">
+              How to dispute a UPS charge
+            </Link>
           </p>
           <ul role="list" className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {SURCHARGES.map((s) => (

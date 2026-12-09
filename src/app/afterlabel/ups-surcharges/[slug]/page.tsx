@@ -22,6 +22,8 @@ import {
 } from '@/lib/afterlabel/surcharges'
 import { pageMetadata } from '@/lib/site'
 
+import { Cite, Facts, Section } from '../parts'
+
 // One page per UPS invoice line item a merchant searches for. Every UPS statement is a Fact with its
 // source and date, rendered with the citation beside it; the page adds no claim of its own beyond what
 // the Afterlabel report shows.
@@ -48,50 +50,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     image: '/afterlabel/opengraph-image',
     keywords: s.keywords,
   })
-}
-
-function Cite({ f }: { f: { src: Fact['src']; at?: string } }) {
-  const src = SOURCES[f.src]
-  return (
-    <span className="text-sm text-[var(--text-faint)]">
-      {' '}
-      Source:{' '}
-      <a href={src.href} target="_blank" rel="noopener noreferrer" className="text-[var(--blue-light)] hover:underline">
-        {src.name}
-        {f.at ? `, ${f.at}` : ''}
-      </a>{' '}
-      ({src.date}).
-    </span>
-  )
-}
-
-function Facts({ items }: { items: Fact[] }) {
-  return (
-    <ul role="list" className="mt-6 max-w-3xl space-y-4 leading-7 text-[var(--text-dim)]">
-      {items.map((f) => (
-        <li key={f.text} className="flex gap-3">
-          <span aria-hidden="true" className="mt-3.5 h-px w-4 shrink-0 bg-[var(--blue)]" />
-          <span>
-            {f.text}
-            <Cite f={f} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Container className="mt-16 sm:mt-20">
-      <FadeIn>
-        <div className="border-t border-[var(--line)] pt-8">
-          <h2 className="font-display text-2xl font-medium text-white">{title}</h2>
-          {children}
-        </div>
-      </FadeIn>
-    </Container>
-  )
 }
 
 export default async function SurchargePage({ params }: { params: Promise<{ slug: string }> }) {

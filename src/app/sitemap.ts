@@ -17,6 +17,7 @@ const PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['cha
   { path: '/data-clinic', changeFrequency: 'monthly', priority: 0.9 },
   { path: '/tools', changeFrequency: 'monthly', priority: 0.9 },
   { path: '/afterlabel', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/afterlabel/dispute-ups-charges', changeFrequency: 'monthly', priority: 0.8 },
   { path: SURCHARGE_INDEX_PATH, changeFrequency: 'monthly', priority: 0.8 },
   ...SURCHARGES.map((x) => ({ path: surchargePath(x.slug), changeFrequency: 'monthly' as const, priority: 0.7 })),
   { path: '/unit-economics', changeFrequency: 'monthly', priority: 0.9 },

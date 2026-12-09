@@ -10,7 +10,7 @@ import { CHECKED, DISPUTE, GUARANTEE, SOURCES, SURCHARGES, SURCHARGE_INDEX_PATH,
 import { SITE_URL, pageMetadata } from '@/lib/site'
 
 export const metadata = pageMetadata({
-  title: 'UPS surcharges on your invoice, explained',
+  title: 'UPS surcharges list: every charge on your invoice',
   ogTitle: 'What each UPS surcharge on your invoice means',
   description:
     'What each UPS surcharge and correction on your invoice means, when UPS applies it and how to dispute it, from UPS pages and the UPS Tariff, with dates.',
@@ -63,6 +63,12 @@ export default function UpsSurcharges() {
           What each surcharge and correction on a UPS invoice is, when UPS applies it, how to check it and how to
           dispute it. Every statement is taken from UPS&apos;s own pages or the UPS Tariff, with the date. Checked on{' '}
           {CHECKED}.
+        </p>
+        <p className="mt-4">
+          <Link href="/afterlabel/dispute-ups-charges" className="text-[var(--blue-light)] hover:underline">
+            How to dispute a UPS charge
+          </Link>
+          : the Billing Center steps and the 180-day limit.
         </p>
       </PageIntro>
 
