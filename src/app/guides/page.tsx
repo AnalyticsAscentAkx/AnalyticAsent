@@ -6,6 +6,7 @@ import { FadeIn } from '@/components/FadeIn'
 import { Breadcrumbs } from '@/components/Faq'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
+import { SURCHARGES } from '@/lib/afterlabel/surcharges'
 import { GUIDES, guidePath } from '@/lib/guides'
 import { SITE_URL, pageMetadata } from '@/lib/site'
 
@@ -71,6 +72,29 @@ export default function Guides() {
             </FadeIn>
           ))}
         </div>
+      </Container>
+
+      <Container className="mt-20 sm:mt-28">
+        <FadeIn>
+          <h2 className="font-display text-2xl font-medium text-white">UPS invoice charges</h2>
+          <p className="mt-4 max-w-3xl text-[var(--text-dim)]">
+            One page per charge on a UPS invoice: when UPS applies it, how to check it and how to dispute
+            it, each taken from UPS&apos;s own pages and Tariff with the date checked.{' '}
+            <Link href="/afterlabel/ups-surcharges" className="text-[var(--blue-light)] hover:underline">
+              All UPS surcharges
+            </Link>
+          </p>
+          <ul role="list" className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {SURCHARGES.map((s) => (
+              <li key={s.slug}>
+                <Link href={`/afterlabel/ups-surcharges/${s.slug}`} className="font-semibold text-white hover:text-[var(--blue-light)]">
+                  {s.name}
+                </Link>
+                <p className="mt-1 text-sm text-[var(--text-dim)]">{s.line}</p>
+              </li>
+            ))}
+          </ul>
+        </FadeIn>
       </Container>
 
       <Container className="mt-20 sm:mt-28">

@@ -27,6 +27,7 @@ const navigation = [
       { title: 'Quote Matcher', href: '/cm-optimiser' },
       { title: 'Data Clinic', href: '/data-clinic' },
       { title: 'Afterlabel', href: '/afterlabel' },
+      { title: 'UPS surcharges explained', href: '/afterlabel/ups-surcharges' },
       { title: 'Unit Economics Calculator', href: '/unit-economics' },
       { title: 'Who Owns What', href: '/datasets/who-owns-what' },
       { title: 'Really European?', href: '/really-european' },
